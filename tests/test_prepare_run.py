@@ -39,6 +39,10 @@ class PreparationTests(unittest.TestCase):
             self.assertTrue(mandate.startswith("Harness: Codex\nModel: example-model\nEffort: high\n"))
             self.assertNotIn("UNCONFIGURED", mandate)
         self.assertIn(str(result), (result.parent / "dispatch.txt").read_text())
+        self.assertEqual((result / "FACTORY.md").read_text(), (Path(tool.__file__).parents[1] / "FACTORY.md").read_text())
+        readme = (result / "README.md").read_text()
+        self.assertIn("| Builder | Codex | example-model |", readme)
+        self.assertIn("exposure", readme)
 
     def test_existing_run_is_never_overwritten(self):
         result = tool.prepare(self.workspace, self.config)

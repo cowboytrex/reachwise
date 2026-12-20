@@ -29,7 +29,7 @@ Skip the clone if the official checkout already exists. Configure each role's ac
 python3 scripts/prepare_run.py --workspace .local/workspace --config .local/seats.json
 ```
 
-The tool refuses placeholders and existing run directories. It creates `.local/workspace/band-work/result/`, configured mandates, a checks directory and dispatch text. Configure four BAND seats with those mandates and the printed absolute result path. Rehearse separately using the official toy task; use a fresh room, result repository and empty saved memory for the submitted run. Dispatch the generated task once to the Coordinator. Leave stage implementation to the seats.
+The tool refuses placeholders and existing run directories. It creates `.local/workspace/band-work/result/` with configured mandates, a copy of FACTORY.md and a starter README.md, plus a checks directory and dispatch text. Configure four BAND seats with those mandates and the printed absolute result path. Rehearse separately using the official toy task; use a fresh room, result repository and empty saved memory for the submitted run. Dispatch the generated task once to the Coordinator. Leave stage implementation to the seats.
 
 After the run, publish the generated result repository with completed stage folders, the full BAND session export, official usage report and project/factory documentation. Follow the official guide for isolated harness checks, packaging and evidence. This checkout is preparation tooling, not the generated service.
 

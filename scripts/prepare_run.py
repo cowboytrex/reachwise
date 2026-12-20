@@ -68,6 +68,33 @@ current requirements beyond the shipped samples before finalizing each stage.
 """
 
 
+def result_readme(config):
+    rows = "\n".join(
+        f"| {seat} | {config[seat]['harness'].strip()} | {config[seat]['model'].strip()} |"
+        for seat in SEATS
+    )
+    return f"""# ReachWise result
+
+Track: **exposure** (Starfield Dark Factory Hackathon). This repository holds the service
+our four-seat BAND factory generated, the room it worked in and the factory description.
+
+| Seat | Harness | Model |
+| --- | --- | --- |
+{rows}
+
+| Path | Contents |
+| --- | --- |
+| [FACTORY.md](FACTORY.md) | Seats, handoffs, design choices, measured cost and failure handling |
+| [mandates/](mandates/) | One standing mandate per seat |
+| `room.json` | Full BAND session download, unchanged |
+| `usage.json` | Tokens per model from `python -m harness usage` |
+| `stage-N/` | Each completed stage's service, with its own Dockerfile and RUN.md |
+
+Code under `stage-N/` was written by the seats in the BAND room; see `room.json` and the
+Git history. Before submitting, replace the planned values in FACTORY.md with measured ones.
+"""
+
+
 def prepare(workspace, config_path):
     workspace = workspace.expanduser().resolve()
     config = load_config(config_path)
@@ -79,6 +106,7 @@ def prepare(workspace, config_path):
     if work.exists():
         raise ValueError(f"Refusing existing run directory: {work}. Choose a fresh workspace.")
     # Read all templates before writing so missing inputs cannot leave a partial run.
+    factory = (ROOT / "FACTORY.md").read_text(encoding="utf-8")
     mandates = {}
     for seat in SEATS:
         template = (ROOT / "mandates" / f"{seat.lower()}.md").read_text(encoding="utf-8")
@@ -94,6 +122,8 @@ def prepare(workspace, config_path):
     (work / "checks").mkdir()
     for seat, content in mandates.items():
         (result / "mandates" / f"{seat.lower()}.md").write_text(content, encoding="utf-8")
+    (result / "FACTORY.md").write_text(factory, encoding="utf-8")
+    (result / "README.md").write_text(result_readme(config), encoding="utf-8")
     (work / "dispatch.txt").write_text(dispatch(workspace), encoding="utf-8")
     subprocess.run(["git", "init", "-b", "main", str(result)], check=True, capture_output=True)
     return result
