@@ -10,7 +10,7 @@ Every commit is authored as the seat, so the history shows which seat wrote what
 
 Environment:
     OLLAMA_MODEL     Ollama model tag (default: gpt-oss:20b). It must support tool calls.
-    OLLAMA_NUM_CTX   Context window in tokens (default: 32768).
+    OLLAMA_NUM_CTX   Context window in tokens (default: 65536).
     OLLAMA_BASE_URL  Ollama server (default: http://localhost:11434).
 """
 import argparse
@@ -137,13 +137,18 @@ def make_adapter(seat: str, workspace: Path) -> LangGraphAdapter:
         "- Never claim tests pass unless you ran them with run_command in this turn; quote the "
         "exit code and the last lines of output.\n"
         "- Never copy wording from earlier messages in the room. Write about the current task only.\n"
+        "- You only get a turn when someone mentions you. If you end your turn without handing off, "
+        "nobody will wake you again and the whole factory stops. So when you are given work, do ALL of "
+        "it in this same turn (read the spec, write the files, run the tests, commit), then end the turn "
+        "by mentioning the seat that acts next. Never reply 'preparing to start' or 'will do'.\n"
         "- Send at most one handoff per message you receive. Do not resend a handoff you already sent. "
-        "If a message needs nothing from you, call band_no_reply.\n"
+        "Call band_no_reply only for a message that is purely informational and asks nothing of you.\n"
+        "- Mention seats by their exact names: Coordinator Agent, Architect Agent, Builder Agent, Reviewer Agent.\n"
         "- Report only real facts: if a tool failed, say so and what you will try."
     )
     llm = ChatOllama(
         model=os.environ.get("OLLAMA_MODEL", "gpt-oss:20b"),
-        num_ctx=int(os.environ.get("OLLAMA_NUM_CTX", "32768")),
+        num_ctx=int(os.environ.get("OLLAMA_NUM_CTX", "65536")),
         base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"),
     )
     return LangGraphAdapter(
