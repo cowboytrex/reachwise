@@ -19,7 +19,11 @@ sys.path.insert(0, CHALLENGE)
 import world_1 as sim  # noqa: E402
 from app import main as appmain, planner  # noqa: E402
 from app.engine import Engine  # noqa: E402
-from app.validate import parse_version  # noqa: E402
+from app import versions  # noqa: E402
+
+
+def parse_version(text):
+    return versions.parse("plain", text)
 
 
 def baseline_plan(state, day, slots):
