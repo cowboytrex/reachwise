@@ -26,7 +26,7 @@ unless listed here.
 | E14 | Export (stage 2): `format` = the same FORMAT constant, `version: 2`, with the operations log and digest (stage-1 scheme). Every stage-2 record kind (yank, freeze, ecosystem) is an operation record, so replay reproduces state. |
 | E15 | Durability and concurrency unchanged from stage 1 (WAL, fsync before response, one lock, check order D4). Freezes, yanks and new ops are records of the same WAL. |
 | E16 | Limits: stage-1 limits apply; the stage-2 data volume is the same as stage 1 plus up to four ecosystems. A 50-row dashboard `exposures` fetch is a normal GET. |
-| E17 | Starting policy (spec "A starting policy") is the planner oracle for tests: slots as E10, frozen deployments skipped, yanked releases skipped, the upgrade target = oldest version (E4) that closes the exposure and keeps the plan's slot total ≤ `slots`; an exposure with no such version is passed over. Planner must never be worse than this policy over full quarters (A-P5, per quarter, as v1.2 §1.5). |
+| E17 | Starting policy (spec "A starting policy") is the planner oracle for tests: slots as E10, frozen deployments skipped, yanked releases skipped, the upgrade target = oldest version (E4) that closes the exposure and keeps the plan's slot total ≤ `slots`; an exposure with no such version is passed over. Planner must never be worse than this policy over full quarters (A-P5, per quarter, as this contract §7 E18-7 and §8 v2.1). |
 
 ## 1. Module changes
 
@@ -83,7 +83,7 @@ must exist in the page the browser sees after `dashboard-open`.
 | S2-23 slot counting | U2-P1 and H2-5 |
 | S2-24 yanks / freezes | H2-6..H2-9, K2-1 |
 | S2-25 import of stage-1 export | H2-10 (stage-1 export of max-volume state imported into stage 2, digest verified, responses repeated) |
-| S2-26 A-P5 per quarter | full-trajectory comparison (service vs §14 policy as planner, same seeds, 30 seeds), as v1.2 §1.5 |
+| S2-26 A-P5 per quarter | full-trajectory comparison (service vs §14 policy as planner, same seeds, 30 seeds), as this contract §7 E18-7 and §8 v2.1 |
 
 Document name: this file is `design/stage-2-contract-v2.md` (v2, following the stage-1 v1
 naming). The content is the contract for stage 2.
@@ -122,7 +122,7 @@ The answer to the Coordinator's question: v2 (234a952) was checked against parts
 ## 7. Contract v3 item E18: planner never worse than E17 (ordered by Coordinator Agent)
 
 Trigger: Builder's stage-2 comparison on tree ea01c77 found the planner worse than the E17 policy
-on seeds 1, 7, 8 and 12 of 30 (quarter loss). A-P5 (v1.2 §1.5, E17) is per quarter, so these
+on seeds 1, 7, 8 and 12 of 30 (quarter loss). A-P5 (this contract §7 E18-7, E17) is per quarter, so these
 seeds fail it.
 
 Rule (binding):
