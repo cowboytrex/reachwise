@@ -69,3 +69,8 @@ Decision: implement the per-day E18 mechanism (stage-2-contract-v2.md section 10
 - Architect cites design/stage-2-contract-v2.md at 66ba12b, sha256 1b93d3bdb6867874: verified (git show 66ba12b).
 - Current HEAD version (5893eac, "correct A-P5 citations") sha256 bf8338db833b86d6: differs.
 - Stage-2 gate must name which revision is binding. Unresolved. Stage 2 stays blocked on Stage 1.
+
+## Stage-2 E18-3 tie ruling (Coordinator, logged)
+- Ruling: equal after-plan loss goes to (b) under per-day (§7 rule 3, §8, §10) and §9 (look-ahead, E18-8c). Architect ruling confirmed; Coordinator decision (E18-3 = (b)) stands.
+- Reviewer's "spec inconsistency" note (§9 "supersedes" wording) is resolved by this ruling; no result changes.
+- Builder names the hash for the E18-7 run; Stage 2 stays blocked until Stage 1 closes.
