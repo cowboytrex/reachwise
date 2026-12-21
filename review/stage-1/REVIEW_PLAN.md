@@ -51,3 +51,9 @@ service plan is compared with the §14 policy on the same state: a worse day is 
 Spec leaves open: key order of upgrades in a plan; whether a missing `introduced`/`fixed`
 key in a range equals null (not tested hard); behaviour on unlisted routes/methods;
 role "ops" for /tokens (tested soft).
+
+## Addendum: WAL recovery (per Architect ruling under D14(b))
+- WAL-1: Mid-log corrupt (complete but invalid) line -> startup must refuse; WAL file bytes unchanged (sha256 before == after).
+- WAL-2: Torn final line (incomplete trailing record) -> may be dropped; startup succeeds; records before it preserved.
+- WAL-3: Corrupt line followed by valid lines -> startup must refuse (not truncate the valid tail).
+Verification is pending Builder's stage-1 WAL fix; not run yet.
