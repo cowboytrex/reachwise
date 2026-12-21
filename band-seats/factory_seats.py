@@ -73,6 +73,11 @@ def make_tools(workspace: Path, seat: str) -> list:
                 return f"error: {type(e).__name__}: {e}"
         return wrapper
 
+    # Every git command a seat runs, through git_commit or a raw `git commit` in run_command,
+    # is authored and committed as the seat, never as the person whose machine runs it.
+    seat_env = {**os.environ, "GIT_AUTHOR_NAME": name, "GIT_COMMITTER_NAME": name,
+                "GIT_AUTHOR_EMAIL": f"{seat}@reachwise.local", "GIT_COMMITTER_EMAIL": f"{seat}@reachwise.local"}
+
     def clip(text: str) -> str:
         return text if len(text) <= MAX_OUTPUT else text[:MAX_OUTPUT] + f"\n... [{len(text) - MAX_OUTPUT} chars cut]"
 
@@ -107,15 +112,14 @@ def make_tools(workspace: Path, seat: str) -> list:
     def run_command(command: str) -> str:
         """Run a shell command in the workspace root, e.g. tests or a build. Returns exit code and output."""
         r = subprocess.run(command, shell=True, cwd=workspace, capture_output=True,
-                           text=True, timeout=COMMAND_TIMEOUT)
+                           text=True, timeout=COMMAND_TIMEOUT, env=seat_env)
         return clip(f"exit {r.returncode}\n{r.stdout}{r.stderr}")
 
     @tool
     @safe
     def git_commit(message: str) -> str:
         """Stage all changes in the workspace and commit them as this seat. Returns the commit id."""
-        env = {**os.environ, "GIT_AUTHOR_NAME": name, "GIT_COMMITTER_NAME": name,
-               "GIT_AUTHOR_EMAIL": f"{seat}@reachwise.local", "GIT_COMMITTER_EMAIL": f"{seat}@reachwise.local"}
+        env = seat_env
         subprocess.run(["git", "add", "-A"], cwd=workspace, check=True, env=env)
         r = subprocess.run(["git", "commit", "-m", message], cwd=workspace, capture_output=True, text=True, env=env)
         if r.returncode != 0:
