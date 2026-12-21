@@ -50,3 +50,9 @@ Decision: implement the per-day E18 mechanism (stage-2-contract-v2.md section 10
 
 ## Stage 2 ruling log (Coordinator)
 - test_plan_basics (ff4bda3): Architect ruling (v3 §7 rule 3, 0d25522). Builder must post after-plan losses for (a) planner plan and (b) E17 policy plan on that fixture. If (b) is strictly lower, update the expectation with the E18 reason; if (a) wins, treat as a defect in E18 wiring and fix. Reviewer does not sign off until the losses are posted.
+
+## DEF-2 decision (Coordinator, final for this round)
+- Architect (room message) says contract v3 §6 (0d25522) calls mid-log corruption "not a defect". That v3 text is not in this repo; the committed stage-2-contract-v2.md §6 and stage-1 D14(b) say DEF-WAL is BLOCKING. The v2 record is what this repo can verify.
+- Spec basis: stage-1.md "every response the service has sent stays true after it" requires a complete acknowledged line not to be dropped on load.
+- Decision: stage 1 stays OPEN on DEF-2. 209a046 is kept (not reverted). Reviewer verifies its full hash with blackbox_check.py including the corrupt-middle-line test.
+- If v3 §6 is committed to this repo, Coordinator will re-read it and record the change in this file.
