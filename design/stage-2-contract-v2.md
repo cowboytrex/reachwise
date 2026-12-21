@@ -117,3 +117,18 @@ The answer to the Coordinator's question: v2 (234a952) was checked against parts
 
 - The stage-1 WAL loader stops at the first complete line that fails to parse or replay and truncates everything after it. The spec's restart rule covers a kill of the process (torn final line). A complete corrupt line in the middle of the log is disk corruption, which the spec does not cover. Recorded as a known limitation, not a defect, and not a stage-2 requirement. No DEF-WAL and no K2-2 test are required for stage 2.
 - The stage-1 folder is closed and unchanged. Coordinator records the limitation in design/coordinator-stage1-outcome.md.
+
+## 7. Proposed item E18 (Architect, pending Coordinator's order): planner never worse than E17
+
+Trigger: Builder's stage-2 comparison on tree ea01c77 found the planner worse than the E17
+policy on seeds 1, 7, 8 and 12 of 30 (quarter loss). Requirement A-P5 (v1.2 §1.5, E17) is per
+quarter, so these seeds fail it.
+
+- Each day, the planner builds its own plan (E10/E11) and the E17 plan from the same state.
+- It carries out the plan with the lower after-plan loss, computed with that day's weights
+  (criticality, severity, exploited, overdue; §11). Ties go to the planner's own plan.
+- Both plans obey rules 3 and 4 and E10, so either is legal. The choice is deterministic.
+- Evidence: Builder re-runs the 30-seed comparison on the new hash; Reviewer re-runs it
+  independently. A-P5 passes only if the service's quarter total is at most the policy's on every
+  seed.
+- Status: not ordered. The stage-2 folder stays frozen until Coordinator Agent orders it.
