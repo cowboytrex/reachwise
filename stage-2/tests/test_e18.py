@@ -57,14 +57,14 @@ if __name__ == "__main__":
 class E18Contract(unittest.TestCase):
     """E18-3..6 from design/stage-2-contract-v2.md §7."""
 
-    def test_tie_goes_to_own_plan(self):
+    def test_tie_goes_to_policy_plan(self):
         st = _state()
         a = planner._plan_own(st, 2, 3)
         b = planner._plan_policy(st, 2, 3)
         plan = planner.make_plan(st, 2, 3)
         la, lb = planner._after_loss(st, 2, a), planner._after_loss(st, 2, b)
         if la == lb:
-            self.assertEqual(plan, a)
+            self.assertEqual(plan, b)
 
     def test_invalid_candidate_never_returned(self):
         st = _state()
@@ -82,8 +82,8 @@ class E18Contract(unittest.TestCase):
 
 
 class E18Choice(unittest.TestCase):
-    """E18-1..3 from design/stage-2-contract-v2.md §7: the choice follows the after-plan loss,
-    with ties going to (a). Candidates and losses are stubbed to pin each case."""
+    """E18-1..3 from design/stage-2-contract-v2.md §7 as amended by v2.1 §8: the choice follows
+    the after-plan loss, with ties going to (b). Candidates and losses are stubbed to pin each case."""
 
     def _run(self, loss_a, loss_b):
         A = [{"package": "a", "version": "x"}]
@@ -108,6 +108,6 @@ class E18Choice(unittest.TestCase):
         plan, _, B = self._run(loss_a=5, loss_b=1)
         self.assertEqual(plan, B)
 
-    def test_E18_3_tie_goes_to_own(self):
-        plan, A, _ = self._run(loss_a=3, loss_b=3)
-        self.assertEqual(plan, A)
+    def test_E18_3_tie_goes_to_policy(self):
+        plan, _, B = self._run(loss_a=3, loss_b=3)
+        self.assertEqual(plan, B)
