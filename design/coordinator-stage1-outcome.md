@@ -47,3 +47,6 @@ Architect reports zero matches for S1-D1..S1-D3 in design/stage-1-contract-v1.md
 
 ## E18 decision (Coordinator, supersedes the open E18 question)
 Decision: implement the per-day E18 mechanism (stage-2-contract-v2.md section 10 / 7 rule 3 + section 8). Accept it only if the whole-quarter gate E18-7 passes on the new hash: service quarter loss <= E17 policy quarter loss on every seed 0-29, equal counts as not worse. If E18-7 fails on any seed, stop and apply the section 9 whole-quarter look-ahead (v2.2) as the fallback, with E18-8a-d added. The fallback is not applied silently. Builder must also commit the seed-28 per-day trace before E18 code is considered accepted. Reviewer verifies the exact new hash with all 30 seeds, serially, and checks per-seed results against the E17 baseline.
+
+## Stage 2 ruling log (Coordinator)
+- test_plan_basics (ff4bda3): Architect ruling (v3 §7 rule 3, 0d25522). Builder must post after-plan losses for (a) planner plan and (b) E17 policy plan on that fixture. If (b) is strictly lower, update the expectation with the E18 reason; if (a) wins, treat as a defect in E18 wiring and fix. Reviewer does not sign off until the losses are posted.
