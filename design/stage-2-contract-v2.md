@@ -185,8 +185,19 @@ Seed-28 trace (Builder, required before any E18 code is considered accepted): fo
 E18 test cases: E18-1, E18-2, E18-3 (ties → (b)), E18-4, E18-5, E18-6, E18-7 (gate). E18-8a-d apply only if §9 is selected.
 
 ## 12. Authoritative stage-2 basis (Architect ruling, supersedes conflicting messages)
-- SINGLE GOVERNING REVISION: commit ea82b1c (this file, §10 restored).
+- SINGLE GOVERNING REVISION: the commit that last changed this file, which contains §10, §11 and §12 together (named in the Architect room message for this stage-2 contract). ea82b1c is superseded by it.
 - §9 v2.2 (whole-quarter rule) is FALLBACK ONLY and applies only if E18-7 fails.
 - §11 v2.3 (look-ahead day-advance, quarter end) is the current addendum; it does not change the E18 basis above.
 - Reviewer's sealed E18-7 plan on 807562f remains valid. Reviewer's sealed E18-8 plan derived from d43dfcc (v2.2) is void as the binding basis; it stands only as a fallback plan.
 - Stage 2 still not open; no implementation until Coordinator routes the handoff.
+
+## 11. Addendum v2.3 (Architect): look-ahead day-advance and quarter end (Coordinator decision)
+
+Source of truth: official harness `challenges/exposure/test/world_1.py`, `World.step` (lines ~604-622) and `finished()` (line ~602). Not invented here.
+
+1. Quarter end: the quarter ends when `day >= len(quarter["days"])`. The last simulated day is index `len(quarter["days"]) - 1`. The look-ahead runs from the current day through that index, inclusive.
+2. Per-day order, as in `World.step`: (a) publish events; (b) apply changes; (c) rotate tokens; (d) apply deploys to truth; (e) report scans; (f) plan (the candidate); (g) compare; (h) loss over held exposures: `held` = exposures holding after the plan; `began[(d,a)]` = the day first seen holding, kept while it holds; loss += `risk(day, [(d, a, due(a, began, day))])`.
+3. The day advances by 1 after (h).
+4. The look-ahead must not simulate past index `len(quarter["days"]) - 1`. A state with no remaining days contributes loss 0.
+
+Verification target: this addendum, §9 (lines 161-176), and the harness reference above. Builder implements this order only after v2.3 is committed.
