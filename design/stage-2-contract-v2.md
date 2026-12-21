@@ -108,7 +108,7 @@ is expected (E3). Length over 64 characters is 422 for every ecosystem.
 - Compare (E4) applies only to texts that passed the grammar. Equality (E5) via the same comparator.
 
 Requirement checks added for v3 (appended to §4 matrix):
-- S2-27 grammar rejects: wren `1.04.0`, `1.4.0-01` (numeric identifier with a leading zero), `1.4.0-` (empty identifier), `1.4.0+` ; heron `1.4.0-rc1`, `2.0 rc1`, `1!`, `!1.0`, `1.0.0.0.0.0`; crane `1.2-`, `:1.0`, a digit run of 10 digits, `1-2` (no upstream after `-`). Note: `1.a` is a valid crane version (letters are allowed after the first digit); all 64/65-character boundary cases.
+- S2-27 grammar rejects: wren `1.04.0`, `1.4.0-01` (numeric identifier with a leading zero), `1.4.0-` (empty identifier), `1.4.0+` ; heron `1.4.0-rc1`, `2.0 rc1`, `1!`, `!1.0`, `1.0.0.0.0.0`; crane `1.2-`, `:1.0`, a digit run of 10 digits. Note: `1.a` and `1-2` (upstream `1`, revision `2`) are valid crane versions; all 64/65-character boundary cases.
 - S2-28 accepted spellings: wren `1.4.0+exp.007` (build with leading zero accepted), heron `1!0.3`, crane `2:0.9~rc1-1`, `1.10+dfsg.1`.
 
 The answer to the Coordinator's question: v2 (234a952) was checked against parts 2 and 3; its orders, slot model, yank, freeze, dashboard, import and policy rules match. The only gap was the grammar, now stated here, so this is v2 with v3's grammar added in section 5 at the same file.
