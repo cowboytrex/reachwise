@@ -27,6 +27,10 @@ import os
 import subprocess
 from pathlib import Path
 
+from langchain.agents import create_agent
+from langchain.agents.middleware import (AgentMiddleware, ModelCallLimitMiddleware,
+                                         ToolCallLimitMiddleware)
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
 from langchain_ollama import ChatOllama
 from langgraph.checkpoint.memory import InMemorySaver
@@ -34,6 +38,8 @@ from langgraph.checkpoint.memory import InMemorySaver
 from band import Agent, configure_logging
 from band.adapters import LangGraphAdapter
 from band.adapters.langgraph import LangGraphAdapterConfig
+from band.integrations.langgraph.decline import DeclineMiddleware
+from band.runtime.tools import TurnEffect, turn_effect
 from band.client.rest import RestClient
 import yaml
 
@@ -46,7 +52,12 @@ SEATS = {
     "builder": "Builder Agent",
     "reviewer": "Reviewer Agent",
 }
-MAX_OUTPUT = 12_000
+MAX_OUTPUT = 12_000      # what a tool returns into the current turn
+OLD_TOOL_RESULT = 3_000  # older tool results / tool-call args are shown to the model cut to this
+KEEP_RECENT = 30         # messages kept after the pinned head (system prompt + first task)
+TRIM_STEP = 20           # the window moves in steps, so the cached prefix stays stable between trims
+MODEL_CALLS_PER_TURN = int(os.environ.get("SEAT_MODEL_CALLS_PER_TURN", "40"))
+TOOL_CALLS_PER_TURN = int(os.environ.get("SEAT_TOOL_CALLS_PER_TURN", "60"))
 COMMAND_TIMEOUT = 600
 
 
@@ -130,6 +141,69 @@ def make_tools(workspace: Path, seat: str) -> list:
     return [list_files, read_file, write_file, run_command, git_commit]
 
 
+def _clip(text: str, limit: int) -> str:
+    return text if len(text) <= limit else text[:limit] + f"\n... [{len(text) - limit} chars cut to save context]"
+
+
+class ContextBudget(AgentMiddleware):
+    """Bound what each model call sends, without touching the stored history.
+
+    - Pins the head (system prompt and the first task message).
+    - Keeps only the most recent messages after it. The window moves in TRIM_STEP jumps,
+      so between jumps the prefix is identical and the prompt cache keeps hitting.
+    - Never starts the window on a tool result whose tool call was cut.
+    - Cuts tool results and tool-call arguments (e.g. whole files passed to write_file)
+      in older messages to OLD_TOOL_RESULT characters; the last few stay whole.
+    """
+
+    def _shape(self, messages: list) -> list:
+        head_len = 0
+        for i, m in enumerate(messages):
+            if isinstance(m, HumanMessage):
+                head_len = i + 1
+                break
+        head, rest = messages[:head_len], messages[head_len:]
+        cut = 0
+        if len(rest) > KEEP_RECENT:
+            cut = ((len(rest) - KEEP_RECENT) // TRIM_STEP + 1) * TRIM_STEP
+            cut = min(cut, len(rest) - 1)
+            while cut < len(rest) and isinstance(rest[cut], ToolMessage):
+                cut += 1
+        window = rest[cut:]
+        if cut:
+            window = [HumanMessage(content=f"[{cut} earlier messages hidden to save context. "
+                                          "Re-read files or the room if you need them.]")] + window
+        shaped = []
+        fresh_from = max(0, len(window) - 6)
+        for i, m in enumerate(window):
+            if i < fresh_from and isinstance(m, ToolMessage) and isinstance(m.content, str) \
+                    and len(m.content) > OLD_TOOL_RESULT:
+                m = m.model_copy(update={"content": _clip(m.content, OLD_TOOL_RESULT)})
+            elif i < fresh_from and isinstance(m, AIMessage) and m.tool_calls:
+                calls = []
+                changed = False
+                for c in m.tool_calls:
+                    args = {}
+                    for k, v in (c.get("args") or {}).items():
+                        if isinstance(v, str) and len(v) > OLD_TOOL_RESULT:
+                            v, changed = _clip(v, OLD_TOOL_RESULT), True
+                        args[k] = v
+                    calls.append({**c, "args": args})
+                if changed:
+                    content = m.content
+                    if isinstance(content, list):  # keep text, drop tool_use blocks rebuilt from tool_calls
+                        content = [b for b in content if not (isinstance(b, dict) and b.get("type") == "tool_use")]
+                    m = m.model_copy(update={"tool_calls": calls, "content": content})
+            shaped.append(m)
+        return head + shaped
+
+    def wrap_model_call(self, request, handler):
+        return handler(request.override(messages=self._shape(list(request.messages))))
+
+    async def awrap_model_call(self, request, handler):
+        return await handler(request.override(messages=self._shape(list(request.messages))))
+
+
 def model_label() -> str:
     if os.environ.get("MODEL_PROVIDER", "ollama") == "anthropic":
         return "anthropic " + os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
@@ -140,11 +214,19 @@ def make_llm():
     provider = os.environ.get("MODEL_PROVIDER", "ollama")
     if provider == "anthropic":
         from langchain_anthropic import ChatAnthropic  # needs ANTHROPIC_API_KEY
-        return ChatAnthropic(
-            model=os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
-            max_tokens=16000,
-            output_config={"effort": os.environ.get("ANTHROPIC_EFFORT", "high")},
-        )
+        model = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+        effort = os.environ.get("ANTHROPIC_EFFORT", "high")
+        extra = {}
+        # Thinking blocks are bound to the exact history; trimming history would invalidate
+        # them, and they cost tokens. Turn thinking off where the model allows it.
+        if model.startswith("claude-haiku-5"):
+            extra["thinking"] = {"type": "disabled"}
+            effort = effort if effort in ("low", "medium", "high") else "high"
+        elif model.startswith("claude-sonnet-5-5"):
+            extra["thinking"] = {"type": "between_tools"}
+            effort = effort if effort in ("low", "medium", "high") else "high"
+        return ChatAnthropic(model=model, max_tokens=16000,
+                             output_config={"effort": effort}, **extra)
     if provider != "ollama":
         raise SystemExit(f"Unknown MODEL_PROVIDER {provider!r}; use ollama or anthropic.")
     return ChatOllama(
@@ -193,15 +275,38 @@ def make_adapter(seat: str, workspace: Path) -> LangGraphAdapter:
         "- Send at most one handoff per message you receive. Do not resend a handoff you already sent. "
         "Call band_no_reply only for a message that is purely informational and asks nothing of you.\n"
         "- Mention seats by their exact names: Coordinator Agent, Architect Agent, Builder Agent, Reviewer Agent.\n"
-        "- Report only real facts: if a tool failed, say so and what you will try."
+        "- Report only real facts: if a tool failed, say so and what you will try.\n"
+        "- Context is limited and costs money. Never cat whole logs or large files: use "
+        "`tail -n 40`, `grep`, or `head` in run_command, and read only the files you need. "
+        "Keep load tests short and quiet."
     )
     llm = make_llm()
-    return LangGraphAdapter(
+    checkpointer = InMemorySaver()
+    adapter = LangGraphAdapter(
         LangGraphAdapterConfig(custom_section=custom, recursion_limit=200),
         llm=llm,
-        checkpointer=InMemorySaver(),
+        checkpointer=checkpointer,
         additional_tools=make_tools(workspace, seat),
     )
+    # Same graph the adapter's simple pattern builds, plus context and cost limits.
+    middleware = [
+        ContextBudget(),
+        ModelCallLimitMiddleware(run_limit=MODEL_CALLS_PER_TURN, exit_behavior="end"),
+        ToolCallLimitMiddleware(run_limit=TOOL_CALLS_PER_TURN, exit_behavior="continue"),
+    ]
+    if os.environ.get("MODEL_PROVIDER", "ollama") == "anthropic":
+        from langchain_anthropic.middleware import AnthropicPromptCachingMiddleware
+        middleware.append(AnthropicPromptCachingMiddleware(ttl="5m"))
+
+    def factory(turn_tools):
+        effects = {t.name: turn_effect(t.name) for t in turn_tools}
+        for t in adapter.additional_tools:
+            effects[t.name] = TurnEffect.OBSERVE
+        return create_agent(model=llm, tools=turn_tools, checkpointer=checkpointer,
+                            middleware=[DeclineMiddleware(effects), *middleware])
+
+    adapter.graph_factory = factory
+    return adapter
 
 
 async def main(seat: str, workspace: Path, room_id: str) -> None:
