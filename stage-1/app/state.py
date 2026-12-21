@@ -193,7 +193,7 @@ class State:
         """Apply a logged operation. Refusals only fill the idempotency table."""
         status = rec["s"]
         if rec["c"] is not None and rec["k"] is not None:
-            canon = canonical(rec["b"])
+            canon = "raw:" + rec["raw"] if "raw" in rec else canonical(rec["b"])
             self.idem[(rec["c"], rec["k"])] = (rec["p"], canon, status, rec["r"])
         if status in (200, 201):
             n, b = rec["n"], rec["b"]

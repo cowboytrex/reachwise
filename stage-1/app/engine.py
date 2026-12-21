@@ -44,6 +44,15 @@ def _no_dupes(pairs):
     return d
 
 
+def body_canon(raw):
+    """(parsed body, canonical text). Unparsable bodies compare by their raw text."""
+    try:
+        body = parse_json(raw)
+    except ApiError:
+        return None, "raw:" + raw.decode("utf-8", "replace")
+    return body, canonical(body)
+
+
 def parse_json(raw):
     try:
         return json.loads(raw.decode("utf-8"), object_pairs_hook=_no_dupes)
@@ -248,7 +257,7 @@ class Engine:
     def _handle(self, method, path, query, headers, raw):
         if path == "/health":
             return (200, {"status": "ok"}) if method in ("GET", "HEAD") else \
-                err(405, "method_not_allowed")
+                err(404, "not_found")
         if path == "/_test/reset":
             return self._reset(method, raw)
         if path == "/_test/export":
@@ -265,8 +274,7 @@ class Engine:
                     break
                 wrong_method = True
         if route is None:
-            return err(405, "method_not_allowed") if wrong_method else \
-                err(404, "not_found", "no such endpoint")
+            return err(404, "not_found", "no such endpoint")
 
         st = self.state
         # 1. token
@@ -281,8 +289,52 @@ class Engine:
         kind = "team" if caller.startswith("team:") else caller
         if kind not in callers:
             raise ApiError(403, "forbidden", "caller may not do this")
-        # 3. ids in the path
+        # 3. ids in the path (reads) ; for writes the pipeline below applies D4
         ident = match.group(1) if match.groups() else None
+        if method == "GET":
+            self._path_ids(route, caller, kind, ident)
+            return self._read(route, caller, kind, ident, query)
+
+        key = headers.get("idempotency-key")
+        key_ok = key is not None and 1 <= len(key) <= 200
+        body, canon = body_canon(raw)
+        prior = st.idem.get((caller, key)) if key_ok else None
+        if prior is not None and prior[0] == path and prior[1] == canon:
+            return prior[2], prior[3]            # a repeat: the first answer, unchanged
+        try:
+            self._path_ids(route, caller, kind, ident)
+            if not key_ok:
+                raise invalid("Idempotency-Key header of 1 to 200 characters is required")
+            if canon.startswith("raw:"):
+                raise invalid("body is not valid JSON")
+            VALIDATORS[route](body)
+            if prior is not None:
+                raise ApiError(409, "idempotency_key_reuse",
+                               "key already used for another request")
+            if body["day"] < st.highest:
+                raise ApiError(409, "stale_time", "day is lower than the highest accepted day")
+            status, resp = self._act(route, ident, body)
+        except ApiError as e:
+            if not key_ok or prior is not None or e.status not in (404, 409, 422):
+                raise
+            status, resp = err(e.status, e.code, e.message)
+        rec = {"t": "op", "n": route, "c": caller, "k": key, "p": path, "s": status, "r": resp}
+        if canon.startswith("raw:"):
+            rec["raw"] = raw.decode("utf-8", "replace")
+            rec["b"] = None
+        else:
+            rec["b"] = body
+        if ident is not None:
+            rec["i"] = ident
+        self._append(rec)
+        st.ops.append(rec)
+        st.idem[(caller, key)] = (path, canon, status, resp)
+        if status in (200, 201) and body["day"] > st.highest:
+            st.highest = body["day"]
+        return status, resp
+
+    def _path_ids(self, route, caller, kind, ident):
+        st = self.state
         if route in ("scan", "change", "get_deployment"):
             dep = st.deps.get(ident)
             if dep is None or (kind == "team" and caller != "team:" + dep.team_id):
@@ -290,43 +342,6 @@ class Engine:
         elif route in ("exploited", "get_advisory"):
             if ident not in st.advisories:
                 raise ApiError(404, "not_found", "unknown advisory")
-        if method == "GET":
-            return self._read(route, caller, kind, ident, query)
-
-        # 4. the body
-        key = headers.get("idempotency-key")
-        if key is None or not 1 <= len(key) <= 200:
-            raise invalid("Idempotency-Key header of 1 to 200 characters is required")
-        body = parse_json(raw)
-        VALIDATORS[route](body)
-        # 5. a repeated key
-        canon = canonical(body)
-        prior = st.idem.get((caller, key))
-        if prior is not None:
-            if prior[0] != path or prior[1] != canon:
-                raise ApiError(409, "idempotency_key_reuse",
-                               "key already used for another request")
-            return prior[2], prior[3]
-        # 6. stale_time, 7. state
-        try:
-            if body["day"] < st.highest:
-                raise ApiError(409, "stale_time", "day is lower than the highest accepted day")
-            status, resp = self._act(route, ident, body)
-        except ApiError as e:
-            if e.status not in (404, 409):
-                raise
-            status, resp = err(e.status, e.code, e.message)
-        rec = {"t": "op", "n": route, "c": caller, "k": key, "p": path, "b": body,
-               "s": status, "r": resp}
-        if ident is not None:
-            rec["i"] = ident
-        self._append(rec)
-        # the idempotency entry and day are recorded exactly as replay would
-        st.ops.append(rec)
-        st.idem[(caller, key)] = (path, canon, status, resp)
-        if status in (200, 201) and body["day"] > st.highest:
-            st.highest = body["day"]
-        return status, resp
 
     # ---- state-dependent parts of mutating requests -----------------------------------------
 
@@ -429,7 +444,7 @@ class Engine:
 
     def _reset(self, method, raw):
         if method != "POST":
-            return err(405, "method_not_allowed")
+            return err(404, "not_found")
         body = parse_json(raw)
         validate_reset(body)
         self._rewrite(State(body))
@@ -437,7 +452,7 @@ class Engine:
 
     def _export(self, method):
         if method != "GET":
-            return err(405, "method_not_allowed")
+            return err(404, "not_found")
         st = self.state
         if st is None:
             return err(409, "not_ready", "service has not been reset")
@@ -459,7 +474,7 @@ class Engine:
 
     def _import(self, method, raw):
         if method != "POST":
-            return err(405, "method_not_allowed")
+            return err(404, "not_found")
         try:
             doc = parse_json(raw)
             if not isinstance(doc, dict) or doc.get("format") != FORMAT or \
