@@ -79,3 +79,35 @@ class E18Contract(unittest.TestCase):
         st = _state()
         st.deps["d1"].freezes = [(0, 10)]
         self.assertEqual(planner.make_plan(st, 2, 3), [])
+
+
+class E18Choice(unittest.TestCase):
+    """E18-1..3 from design/stage-2-contract-v2.md §7: the choice follows the after-plan loss,
+    with ties going to (a). Candidates and losses are stubbed to pin each case."""
+
+    def _run(self, loss_a, loss_b):
+        A = [{"package": "a", "version": "x"}]
+        B = [{"package": "b", "version": "y"}]
+        losses = {id(A): loss_a, id(B): loss_b}
+        orig = (planner._plan_own, planner._plan_policy, planner._after_loss, planner._valid)
+        try:
+            planner._plan_own = lambda st, d, s: A
+            planner._plan_policy = lambda st, d, s: B
+            planner._after_loss = lambda st, d, p: losses[id(p)]
+            planner._valid = lambda st, d, s, p: True
+            return planner.make_plan(None, 0, 3), A, B
+        finally:
+            (planner._plan_own, planner._plan_policy,
+             planner._after_loss, planner._valid) = orig
+
+    def test_E18_1_own_wins_strictly(self):
+        plan, A, _ = self._run(loss_a=1, loss_b=5)
+        self.assertEqual(plan, A)
+
+    def test_E18_2_policy_wins_strictly(self):
+        plan, _, B = self._run(loss_a=5, loss_b=1)
+        self.assertEqual(plan, B)
+
+    def test_E18_3_tie_goes_to_own(self):
+        plan, A, _ = self._run(loss_a=3, loss_b=3)
+        self.assertEqual(plan, A)
