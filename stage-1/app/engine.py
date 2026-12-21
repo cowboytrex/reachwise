@@ -204,9 +204,9 @@ class Engine:
                 else:
                     state.replay(rec)
             except Exception as e:
-                # A complete (newline-terminated) line that does not replay is corruption,
-                # not a torn write: its response may have been sent. Refuse to start rather
-                # than silently truncate acknowledged writes after it.
+                # Rule: a complete (newline-terminated) corrupt line makes startup refuse and
+                # leaves the WAL file unchanged (the truncate below only runs after a full,
+                # successful read). Only a torn final line (no trailing newline) is dropped.
                 raise RuntimeError(f"corrupt WAL record at byte {pos}: {e}")
             pos = nl + 1
             good = pos
