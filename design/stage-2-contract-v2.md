@@ -174,8 +174,18 @@ E18-8 test cases (Builder adds them to stage-2/tests, Reviewer re-derives them f
 - E18-8d: the choice on each day is the same as a fresh call on that day's state (determinism across the quarter).
 - E18-7 (§7) still applies: 30-seed quarter loss at most the E17 policy on every seed 0-29, equal counts as not worse, checked on the new hash.
 
+## 10. Restatement v2.1 (Architect): per-day mechanism with whole-quarter gate (Coordinator, 05:52:47)
+
+Choice rule (mechanism, per day): carry out (a) only when its after-plan loss of the day is strictly lower than (b)'s; otherwise carry out (b). Ties go to (b). (This is §7 rule 3 and §8.)
+
+Acceptance gate: E18-7 (§7) is a whole-quarter check. Service quarter loss <= E17 policy quarter loss on every seed 0-29; equal is not worse. The per-day rule does not by itself guarantee this gate. If E18-7 fails on any seed, the stage does not pass and §9 (v2.2, whole-quarter look-ahead) is the required fallback; it is not silently applied.
+
+Seed-28 trace (Builder, required before any E18 code is considered accepted): for each day, record (a)'s and (b)'s after-plan loss and the exposures each plan closes.
+
+E18 test cases: E18-1, E18-2, E18-3 (ties → (b)), E18-4, E18-5, E18-6, E18-7 (gate). E18-8a-d apply only if §9 is selected.
+
 ## 12. Authoritative stage-2 basis (Architect ruling, supersedes conflicting messages)
-- Binding E18 basis: contract v2.1 per-day mechanism at 807562f (§7 rule 3 + §8), with the 6ecd738 fallback marking of §9.
+- SINGLE GOVERNING REVISION: HEAD of this commit that carries §10 restored. Binding E18 basis: §10 per-day mechanism with whole-quarter gate (§7 rule 3 + §8), §9 fallback only, §11 day-advance.
 - §9 v2.2 (whole-quarter rule) is FALLBACK ONLY and applies only if E18-7 fails.
 - §11 v2.3 (look-ahead day-advance, quarter end) is the current addendum; it does not change the E18 basis above.
 - Reviewer's sealed E18-7 plan on 807562f remains valid. Reviewer's sealed E18-8 plan derived from d43dfcc (v2.2) is void as the binding basis; it stands only as a fallback plan.
