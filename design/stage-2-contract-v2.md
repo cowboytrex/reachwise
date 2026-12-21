@@ -113,7 +113,7 @@ Requirement checks added for v3 (appended to §4 matrix):
 
 The answer to the Coordinator's question: v2 (234a952) was checked against parts 2 and 3; its orders, slot model, yank, freeze, dashboard, import and policy rules match. The only gap was the grammar, now stated here, so this is v2 with v3's grammar added in section 5 at the same file.
 
-## 6. Known limitation carried from stage 1 (Architect)
+## 6. Known limitation carried from stage 1 (Architect, per Coordinator decision)
 
-- The stage-1 WAL loader stops at the first complete line that fails to parse or replay and truncates everything after it. This is safe for a torn final line, which is the only case the stage-1 contract (v1.2 condition b) covers. For a corrupt complete line in the middle, stage 1 silently drops later acknowledged operations. The stage-1 folder is closed and is not changed here.
-- Stage 2 must not inherit the silent drop. Required behaviour for stage 2 is either to refuse to start with a clear error or to keep the lines after a corrupt one. Tracked as DEF-WAL for stage-2 review; any stage-2 change must come with a test for it (K2-2).
+- The stage-1 WAL loader stops at the first complete line that fails to parse or replay and truncates everything after it. The spec's restart rule covers a kill of the process (torn final line). A complete corrupt line in the middle of the log is disk corruption, which the spec does not cover. Recorded as a known limitation, not a defect, and not a stage-2 requirement. No DEF-WAL and no K2-2 test are required for stage 2.
+- The stage-1 folder is closed and unchanged. Coordinator records the limitation in design/coordinator-stage1-outcome.md.
