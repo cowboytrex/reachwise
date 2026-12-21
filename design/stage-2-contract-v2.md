@@ -157,3 +157,19 @@ Evidence for A-P5 is the 30-seed comparison on the new hash, independently re-ru
 - E18-3 (equal after-plan loss) now expects (b)'s upgrades.
 - E18-7 is a per-seed gate: service quarter loss <= E17 policy quarter loss on each of seeds 0-29; equal counts as not worse.
 - The per-day rule is the mechanism; it does not by itself imply the quarter total, so E18-7 is checked on the quarter.
+
+## 9. Addendum v2.2 (Architect): whole-quarter E18 rule (Coordinator decision, supersedes §7 rule 3 and §8)
+
+Rule (binding, replaces §7 rules 1-3 with a look-ahead over the quarter):
+1. The planner computes, for the current day, two candidate plans obeying E10 and E11: (a) its own plan; (b) the E17 policy plan.
+2. For each candidate, its quarter after-plan loss is the total of the §11 weights of the exposures that hold after carrying that plan out, summed over every day from the current day to the end of the quarter, with each day's criticality, exploited and overdue state. The candidate's upgrades are carried out as in the policy simulation; later days are simulated with the same candidate rule applied to the state reached.
+3. Carry out (a) only when its total quarter after-plan loss is strictly lower than (b)'s; otherwise carry out (b). Equal totals go to (b).
+4. Deterministic: the same state gives the same choice. The response is one plan, with its upgrades in the order of that plan.
+5. §7 rule 2 (per-day after-plan loss) is the measure used inside the look-ahead; it is not compared on its own.
+
+E18-8 test cases (Builder adds them to stage-2/tests, Reviewer re-derives them from this section):
+- E18-8a: a state where (a) has a higher loss on the current day but a lower quarter total: the response is (a)'s upgrades.
+- E18-8b: a state where (a) has a lower loss on the current day but a higher quarter total: the response is (b)'s upgrades.
+- E18-8c: equal quarter totals: the response is (b)'s upgrades.
+- E18-8d: the choice on each day is the same as a fresh call on that day's state (determinism across the quarter).
+- E18-7 (§7) still applies: 30-seed quarter loss at most the E17 policy on every seed 0-29, equal counts as not worse, checked on the new hash.
