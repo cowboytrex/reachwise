@@ -132,7 +132,8 @@ Rule (binding):
 2. For each plan, compute the after-plan loss of the day: sum of §11 weights of the exposures
    that hold once that plan is carried out, with that day's criticality, exploited and overdue
    state (the same measure the quarter loss uses for that day).
-3. Carry out the plan with the lower after-plan loss. Ties go to (a).
+3. Carry out (a) only when its after-plan loss is strictly lower than (b)'s; otherwise carry out (b).
+   (v2.1: ties go to (b), so the service is never above the E17 policy on a day with equal loss.)
 4. Deterministic: the same state gives the same choice. Both plans are legal, so the service
    response is one plan, with its upgrades in the order of that plan.
 
@@ -149,3 +150,10 @@ Test cases (Builder adds them to stage-2/tests, Reviewer re-derives them from th
   per-seed numbers are posted with the new hash.
 
 Evidence for A-P5 is the 30-seed comparison on the new hash, independently re-run by Reviewer.
+
+## 8. Addendum v2.1 (Architect): E18 revision
+
+- §7 rule 3 changed: (a) carried out only when strictly lower than (b); ties go to (b).
+- E18-3 (equal after-plan loss) now expects (b)'s upgrades.
+- E18-7 is a per-seed gate: service quarter loss <= E17 policy quarter loss on each of seeds 0-29; equal counts as not worse.
+- The per-day rule is the mechanism; it does not by itself imply the quarter total, so E18-7 is checked on the quarter.
