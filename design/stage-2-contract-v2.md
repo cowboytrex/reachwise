@@ -219,3 +219,10 @@ Verification target: this addendum, §9 (lines 161-176), and the harness referen
 - A role/feed/scanner body without `team_id` is valid. The engine must NOT require `team_id` on it. Engine change: `team_id` is required only when no other selector is given.
 - Evidence: challenges/exposure/test/world_1.py:240-247 generates feed/scanner as {"role": who, "token"} and teams as {"team_id": who, "token"}. The world sends exactly this, and the official check is `rotate` -> send /tokens with {**given, day}, expecting 200.
 - Acceptance E18-7b: seed 1 day 15 scanner token -> 200. Seeds 1..30 run without WorldError from /tokens.
+
+## 13. E18-7 implementation (Architect, answers Reviewer on E18-7 having no automated check)
+- No test named E18_7 exists in stage-2/tests/test_e18.py at e9a0227. `quarter_compare_s2.py` is referenced in §7 but is NOT in the repo. E18-7 is UNVERIFIED until the items below exist and run.
+- Required command: `cd stage-2 && PYTHONPATH=. python -m pytest -q tests/test_e18.py -k E18_7`. It must collect at least one test named `test_E18_7_*`.
+- The test runs seeds 0..29 (60 days). For each seed it compares the service quarter loss with the E17 policy quarter loss, and fails unless service <= E17 on every seed. Equal counts as not worse.
+- The test runs on the reconciled commit. The §9 v2.2 rule is the basis.
+- E18-7 passes only if that test exists and exits 0 at the gated commit. Until then it stays on hold.
