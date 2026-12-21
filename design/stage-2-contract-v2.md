@@ -1,0 +1,73 @@
+# Exposure stage 2 — contract v2 (Architect)
+
+Spec: `challenges/exposure/spec/stage-2.md` (read in full; it extends stage-1.md, whose
+sections §1–§14 still apply). Stage-1 folder is final and frozen. Stage-2 lives in
+`stage-2/`, copied from `stage-1/` (no .git), then extended. Version: **v2**. Builds on
+`design/stage-1-contract-v1.md` (v1 + v1.2 addendum): every stage-1 decision D1–D16 still holds
+unless listed here.
+
+## 0. Binding decisions
+
+| ID | Decision |
+|---|---|
+| E1 | Package key = (ecosystem, package). Ecosystems: `plain`, `wren`, `heron`, `crane`. Missing `ecosystem` = `plain`; any other value (including `null`, non-string) = 422 in release, advisory, scan entry, yank, upgrade-free paths, and GET /exposures `ecosystem` query (422). |
+| E2 | Ids/tokens/`day`/`from`/`until`/`epoch`-free integer rules: stage-1 D3 (JSON int only). |
+| E3 | Version text: stored **as written**. Parsing is per ecosystem; any non-version text, or length > 64, is 422 where a version is expected (release, range bound, scan entry, upgrade `version`, yank `version`). Range bounds parse in the advisory's ecosystem. |
+| E4 | Ordering: `plain` = stage-1 order. `wren`, `heron`, `crane` = the rules in spec "Versions" exactly (wren: precedence rules 1–4 with build metadata ignored; heron: epoch, release with zero-extension, suffix order `dev<a<b<rc<none<post`; crane: epoch, upstream and revision by alternating runs, `~` < end-of-run < letters < `.` < `+`, digit runs as numbers, empty = 0). Equality = neither older. |
+| E5 | "Same version" is the only identity for a released version. Releasing a version equal (E4) to an existing release of the same package → 409 `already_released`. Yank, scan-with-release check, plan targets and `unknown_release` all use equality. Records keep the text as written. |
+| E6 | Scan `packages` entries: duplicate = same (ecosystem, package) → 422. Deployment `packages` output sorted by (ecosystem name, package name) as strings. |
+| E7 | Exposure `version` = the scan's text for that (ecosystem, package). Exposure ordering: (deployment_id, advisory_id) tuple as stage-1 D7 (ecosystem is a field, not a key part). |
+| E8 | Yank: POST /yanks (feed, idempotency key). Body `{ecosystem?, package, version, day}`. Unknown or not-released version (by equality) → 409 `unknown_release`; already yanked → 409 `already_yanked`. Response names the release as released. Stale check as stage 1 (day ≥ H). Yanked releases are excluded from plan targets from the yank day on; scans may still report them. An already-open exposure is unaffected by a yank. |
+| E9 | Freeze: POST /freezes (team own deployments, or ops; idempotency key). Body `{deployment_id, from, until, day}`: `from ≥ day`, `until ≥ from`, integers (E2). Unknown deployment or other team's → 404. Frozen on days `from..until` inclusive. Freezes accumulate; no overlap check. Plan: no upgrade of a frozen deployment on a frozen day (rule 3 of §1). Freeze does not affect exposures or scans. |
+| E10 | Slot accounting (plan): upgrades of one `wren`/`heron`/`crane` package to the same version (E4 equality) share one slot; each `plain` upgrade is its own slot. Constraints: at most one upgrade per (deployment, package) (E11); total slots ≤ `slots`; rule 4 applies to slot count: fewer than `slots` slots only if no further upgrade allowed by rule 3 closes an open exposure. Upgrade allowed only if the target is released, not yanked, newer than running (E4), and the deployment is in its windows and not frozen. |
+| E11 | Plan upgrade shape: `{deployment_id, ecosystem, package, version}`; `ecosystem` present in output. Version text is the release text as released (E5 names the release). |
+| E12 | Dashboard: `GET /dashboard` (no token) serves a static HTML page from the service itself, referencing no external host (no CDN, no fonts, no remote scripts). It implements the `data-testid` table of the spec. It calls the same JSON API (`/summary`, `/exposures`) with the token typed by the user; `dashboard-error` shown on 401/403; nothing else visible before a successful open. `exposures` shows the first 50 rows of GET /exposures for the chosen ecosystem (`limit=50`, no `after`). Row state: `exploited` if exploited, else `overdue` if overdue, else `open`. Server-side rendering is allowed; the page must work with JavaScript disabled only if the team chooses SSR — Builder's choice, but the testids must exist in the served HTML after open (JS allowed). |
+| E13 | Import (stage 2): accepts (a) a stage-2 export (`format`, `version: 2`) and (b) a stage-1 export (`version: 1`, all packages plain). Stage-1 documents are accepted only if every op record and reset has no ecosystem; their digest is verified exactly as stage-1 does. Imported stage-1 responses are kept byte-identical (`s`, `r` fields as stored). Any other document → 422 and no change. |
+| E14 | Export (stage 2): `format` = the same FORMAT constant, `version: 2`, with the operations log and digest (stage-1 scheme). Every stage-2 record kind (yank, freeze, ecosystem) is an operation record, so replay reproduces state. |
+| E15 | Durability and concurrency unchanged from stage 1 (WAL, fsync before response, one lock, check order D4). Freezes, yanks and new ops are records of the same WAL. |
+| E16 | Limits: stage-1 limits apply; the stage-2 data volume is the same as stage 1 plus up to four ecosystems. A 50-row dashboard `exposures` fetch is a normal GET. |
+| E17 | Starting policy (spec "A starting policy") is the planner oracle for tests: slots as E10, frozen deployments skipped, yanked releases skipped, the upgrade target = oldest version (E4) that closes the exposure and keeps the plan's slot total ≤ `slots`; an exposure with no such version is passed over. Planner must never be worse than this policy over full quarters (A-P5, per quarter, as v1.2 §1.5). |
+
+## 1. Module changes
+
+- `versions.py`: add `parse(ecosystem, text) -> key`, `compare(ecosystem, a, b) -> -1|0|1`, `same(...)`. One comparator per ecosystem; plain stays as stage 1. Tests: a table per ecosystem from the spec examples, plus equality (`2.0` = `2.0.0` heron; `1.2` = `1.2-0` crane; `1.4.0+a` = `1.4.0+b` wren).
+- `validate.py`: ecosystem enum; version text per ecosystem; length ≤ 64; freeze body; yank body.
+- `state.py`: package key (ecosystem, package); release list per key sorted by ecosystem order; yanked set; freezes per deployment.
+- `planner.py`: slot model (E10); candidates by (deployment, key) with targets filtered (windows, frozen, yanked, newer, released).
+- `engine.py`: routes `/yanks`, `/freezes`, `/dashboard`; export v2; import v1/v2.
+
+## 2. Requirement → evidence matrix (stage 2)
+
+| Req | Requirement | Evidence |
+|---|---|---|
+| S2-1 | Ecosystem default plain; other values 422 in every record | H2-1 table over release/advisory/scan/yank/exposures query |
+| S2-2 | Same package name in two ecosystems = two packages | H2-2 release/advisory/scan separated |
+| S2-3 | Version parse per ecosystem; invalid text and >64 chars 422 | U2-V1 tables for all four ecosystems, incl. boundary 64/65 |
+| S2-4 | Ordering per ecosystem (spec examples) | U2-V2 table; wren rule 3 with numeric vs alpha; heron epoch/zero-extension; crane `~` |
+| S2-5 | Equality = neither older; same released version | U2-V3 (heron `2.0`=`2.0.0`, crane `1.2`=`1.2-0`, wren build ignored): release → 409 already_released |
+| S2-6 | Records keep text as written | H2-3 release `2.0` GET shows `2.0` |
+| S2-7 | Deployment packages ordered (ecosystem, package) | H2-4 |
+| S2-8 | Plan slot rules (one slot per equal wren/heron/crane target; plain separate) | U2-P1 spec example: heron libz 2.0 on d1–d3 = 1 slot, 2.1 on d4 = 2, crane 2.0 = 3; H2-5 |
+| S2-9 | Yank: 200 body; 409 unknown_release / already_yanked; excluded from plans from the yank day | H2-6 |
+| S2-10 | Yank does not change scans (may report yanked) | H2-7 |
+| S2-11 | Freeze: 201; 404 unknown/other team; from ≥ day, until ≥ from | H2-8 |
+| S2-12 | Frozen days: no upgrade in plan | H2-9 plan on frozen day empty |
+| S2-13 | Import of stage-1 export (plain) continues the quarter; responses repeated | H2-10 round trip stage1 → stage2 export/import; a repeated stage-1 response identical |
+| S2-14 | Dashboard page, no external host, testids present after open, error on bad token | H2-11 HTML scan for external URLs; browser check (playwright, see harness) |
+| S2-15 | Exposures ecosystem filter and dashboard select | H2-12 |
+| S2-16 | Starting policy (E17) never beaten by planner | U2-P2 property; A-P5 full-quarter comparison on seeds |
+| S2-17 | Stage-1 requirements unchanged | all stage-1 H-*, U-*, K-* tests re-run on stage-2 |
+| S2-18 | Restart durability of yanks and freezes | K2-1 kill -9 after yank and freeze, state returns |
+
+## 3. Order of work for Builder
+1. Copy `stage-1/` to `stage-2/` (no .git); run the stage-1 suite on the copy first (must still pass).
+2. versions per ecosystem with tables (U2-V*).
+3. validate + state (ecosystem keys, yanks, freezes) + HTTP routes; H2-*.
+4. planner slot model + U2-P*; A-P5 full-quarter run.
+5. dashboard page; browser check.
+6. export v2 / import v1+v2; H2-10.
+7. kill -9 for yank/freeze (K2-1); commit; post full hash, commands, output tail.
+
+Open ambiguity (decided here, report if wrong): for E13 a stage-1 document's responses are
+stored as they were; they are not re-derived. For E12 SSR is the Builder's choice; the testids
+must exist in the page the browser sees after `dashboard-open`.
