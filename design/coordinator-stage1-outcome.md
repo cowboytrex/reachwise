@@ -1,0 +1,23 @@
+# Stage 1 outcome (Coordinator record): CLOSED
+
+Final stage-1 revision: 0a8647c (Builder: restore stage-1 to Reviewer-accepted c7160b0 tree).
+`git rev-parse HEAD:stage-1` = 560b7f6c602d005885ff50ba8c3bff16d4578f1d = `c7160b0:stage-1`.
+
+Sign-off:
+- Reviewer ACCEPTED c7160b08a23aad587902cacc84103b2595f9e44a (evidence 943ca26, 342214e): unit tests 20 OK; full-volume import 204 in 3.06 s; export 200 in 0.83 s; peak 1.46 GiB; kill -9 black-box 58/58; planner 5 seeds with no rule 3/4 breaches.
+- Official isolated harness on 0a8647c (extracted with git archive): band-work/checks/s1-coord-final-0a8647c. Stage 1 pass 8/8 shipped samples; stage 2 probe fail (expected). Claimed stage 1.
+- A-P5 quarter comparison (Builder, 65e6b19 code, same stage-1 logic): svc 346,572 vs §14 policy 1,553,197 over 30 seeds; lower in every seed; no rule 3/4 breaches. Not independently re-run by Reviewer.
+
+History kept: 65e6b19 (import-memory tweak in engine.py `_import`) and earlier commits; not rebased. Rejected verdicts on 03288b9, 3f9751e, 09d89df, 7cd56b1 (DEF-1, 64 MiB cap) preserved.
+
+Process findings: Reviewer plan b7cf67c was committed after implementation commits (seal weak). Shared review/ tree and git_commit staging whole workspace caused extra files in 03288b9. Reviewer verdict on the candidate hash was delayed by repeated verdicts on older commits.
+
+Addendum: Reviewer later ACCEPTED 65e6b1999fd0efbb3cf24859b23f7d07bcdf1eb8 (logs 4e80076): build OK, 20 unit tests OK, import 204 (peaks 0.86 GiB fresh, 1.55 GiB loaded), kill -9 58/58, SIGKILL-under-load 8,674/8,674 identical replays, planner no rule 3/4 breaches. Stage 1 closure stands on both c7160b0 and 65e6b19; final stage-1 folder tree = c7160b0 (0a8647c).
+
+Known limitation (not reopened): a complete corrupt line in the middle of wal.jsonl is not handled by stage 1. The service may drop later acknowledged lines on load. Spec scope is process kill, not disk corruption. Architect raised it as DEF-WAL; Coordinator recorded it as a limitation and carried it to the stage-2 contract.
+
+Stage-2 process record: Builder committed stage-2 implementation at 1840320 before the Reviewer's independent plan was committed. Architect confirmed the sequencing error was its instruction to begin on the copy (process error, Architect). The Reviewer's plan commit is the gate for the verdict on 1840320.
+
+Reviewer final verdict on 65e6b1999fd0efbb3cf24859b23f7d07bcdf1eb8 (ef360265, d187635c, 76013c8e): ACCEPTED on Reviewer checks (import 204 at 85.6 MB and 151 MB; cgroup peak 1.48 GiB; black-box 58/58; unit tests 20 OK; planner 5 seeds, zero hard breaches). DEF-2 non-blocking, recorded as known limitation. Stage 1 closed at 0a8647c (tree = c7160b0).
+
+FINAL STAGE-1 SIGN-OFF: Reviewer ACCEPTED stage-1 at 0a8647c453ee20e2f00cec171aaaf0258895110f (message 0fe47c18), covered by the c7160b0 verdict because the stage-1 tree is identical (560b7f6). Isolated harness on the stage-1 tree: 8/8 (s1-coord-final-0a8647c). Stage 1 CLOSED.
