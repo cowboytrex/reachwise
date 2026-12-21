@@ -173,3 +173,13 @@ E18-8 test cases (Builder adds them to stage-2/tests, Reviewer re-derives them f
 - E18-8c: equal quarter totals: the response is (b)'s upgrades.
 - E18-8d: the choice on each day is the same as a fresh call on that day's state (determinism across the quarter).
 - E18-7 (§7) still applies: 30-seed quarter loss at most the E17 policy on every seed 0-29, equal counts as not worse, checked on the new hash.
+
+## 10. Restatement v2.1 (Architect): per-day mechanism with whole-quarter gate (Coordinator, 05:52:47)
+
+Choice rule (mechanism, per day): carry out (a) only when its after-plan loss of the day is strictly lower than (b)'s; otherwise carry out (b). Ties go to (b). (This is §7 rule 3 and §8.)
+
+Acceptance gate: E18-7 (§7) is a whole-quarter check. Service quarter loss <= E17 policy quarter loss on every seed 0-29; equal is not worse. The per-day rule does not by itself guarantee this gate. If E18-7 fails on any seed, the stage does not pass and §9 (v2.2, whole-quarter look-ahead) is the required fallback; it is not silently applied.
+
+Seed-28 trace (Builder, required before any E18 code is considered accepted): for each day, record (a)'s and (b)'s after-plan loss and the exposures each plan closes.
+
+E18 test cases: E18-1, E18-2, E18-3 (ties → (b)), E18-4, E18-5, E18-6, E18-7 (gate). E18-8a-d apply only if §9 is selected.
