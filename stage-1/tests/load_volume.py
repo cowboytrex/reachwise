@@ -28,7 +28,13 @@ for d in range(300):
 for a in range(600):
     lo = rng.randrange(25)
     assert post("/advisories", {"advisory_id": "A%03d" % a, "package": rng.choice(pk), "ranges": [{"introduced": "1.%d.0" % lo, "fixed": "1.%d.0" % (lo + rng.randint(1, 5))}], "severity": rng.randint(0, 100), "likelihood": rng.randint(0, 1000), "day": 1}, "f")[0] == 201
-t = time.time(); st, r = post("/plans", {"day": 1, "slots": 1000}, "o"); print("plan", st, len(r["plan"]["upgrades"]), "%.3fs" % (time.time() - t))
+t = time.time()
+for day in range(1, 181):
+    for d in range(300):
+        pkgs = rng.sample(pk, 30)
+        post("/deployments/d%03d/scans" % d, {"day": day, "packages": [{"package": p, "version": "1.%d.0" % rng.randrange(30)} for p in pkgs]}, "s")
+print("54k scans %.1fs" % (time.time() - t))
+t = time.time(); st, r = post("/plans", {"day": 181, "slots": 1000}, "o"); print("plan", st, len(r["plan"]["upgrades"]), "%.3fs" % (time.time() - t))
 t = time.time(); st, r = e.handle("GET", "/summary", {}, {"authorization": "Bearer o"}, b""); print("summary", r, "%.3fs" % (time.time() - t))
 t = time.time(); st, doc = e.handle("GET", "/_test/export", {}, {}, b""); raw = json.dumps(doc).encode(); print("export %.3fs %d bytes" % (time.time() - t, len(raw)))
 t = time.time(); st, _ = e.handle("POST", "/_test/import", {}, {}, raw); print("import", st, "%.3fs" % (time.time() - t))

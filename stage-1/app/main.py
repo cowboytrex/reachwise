@@ -67,10 +67,10 @@ def main():
     port = int(os.environ.get("PORT", "8080"))
     data_dir = os.environ.get("DATA_DIR", "/data")
     try:
-        engine = Engine(data_dir, fsync=os.environ.get("FSYNC") == "1")
+        engine = Engine(data_dir, fsync=os.environ.get("FSYNC", "1") != "0")
     except OSError:
         data_dir = os.path.join(os.getcwd(), "data")
-        engine = Engine(data_dir, fsync=os.environ.get("FSYNC") == "1")
+        engine = Engine(data_dir, fsync=os.environ.get("FSYNC", "1") != "0")
     Handler.engine = engine
     server = Server(("0.0.0.0", port), Handler)
     print("exposure listening on %d, data in %s" % (port, data_dir), file=sys.stderr, flush=True)

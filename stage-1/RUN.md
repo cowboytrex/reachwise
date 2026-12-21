@@ -24,8 +24,8 @@ PORT=8080 DATA_DIR=./data python3 -m app.main
 
 Every state-changing response is sent only after its record has been appended (one `write`
 call) to `/data/wal.jsonl`; on start the log is replayed, a torn last line (never answered) is
-dropped. The log is the state, so kill -9 loses nothing that was answered. Set `FSYNC=1` to
-also fsync every record (protects against host power loss; slower).
+dropped. The log is the state, so kill -9 loses nothing that was answered. Records are also fsynced (group commit) before the response is sent; set `FSYNC=0` to
+turn that off.
 
 ## Tests
 

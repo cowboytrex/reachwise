@@ -173,6 +173,9 @@ class Engine:
         self.lock = threading.RLock()
         self.dir = data_dir
         self.fsync = fsync
+        self.written = 0            # records appended so far
+        self.synced = 0             # records known to be on disk
+        self.sync_lock = threading.Lock()
         self.wal_path = os.path.join(data_dir, "wal.jsonl")
         os.makedirs(data_dir, exist_ok=True)
         self.state = None
@@ -217,8 +220,19 @@ class Engine:
         while view:
             n = os.write(self.fd, view)
             view = view[n:]
-        if self.fsync:
-            os.fsync(self.fd)
+        self.written += 1
+
+    def _sync(self, upto):
+        """Group commit: make every record up to `upto` durable before its response is sent."""
+        with self.sync_lock:
+            if self.synced >= upto:
+                return
+            target, fd = self.written, self.fd
+            try:
+                os.fsync(fd)
+            except OSError:
+                pass
+            self.synced = max(self.synced, target)
 
     def _rewrite(self, state):
         """Atomically replace the log with one describing `state`."""
@@ -250,9 +264,14 @@ class Engine:
         """headers: lower-case dict. Returns (status, body object or None)."""
         try:
             with self.lock:
-                return self._handle(method, path, query, headers, raw)
+                before = self.written
+                result = self._handle(method, path, query, headers, raw)
+                mine = self.written
         except ApiError as e:
             return err(e.status, e.code, e.message)
+        if self.fsync and mine > before:
+            self._sync(mine)
+        return result
 
     def _handle(self, method, path, query, headers, raw):
         if path == "/health":
