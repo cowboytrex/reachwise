@@ -166,19 +166,6 @@ def _after_loss(state, day, upgrades):
 
 
 def make_plan(state, day, slots):
-    """E18: carry out the candidate with the lower after-plan loss; ties go to (a)."""
-    a = _plan_own(state, day, slots)
-    b = _plan_policy(state, day, slots)
-    if not _valid(state, day, slots, a):
-        a = []
-    if not _valid(state, day, slots, b):
-        b = []
-    loss_a = _after_loss(state, day, a)
-    loss_b = _after_loss(state, day, b)
-    return a if loss_a <= loss_b else b
-
-
-def make_plan(state, day, slots):
     """E18: choose between the planner's own plan (a) and the E17 policy plan (b). Both are
     validated against rules 3 and 4; the one with the lower after-plan loss wins, ties going
     to (a). A candidate that fails validation is never chosen."""

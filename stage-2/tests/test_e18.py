@@ -52,3 +52,30 @@ class E18(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class E18Contract(unittest.TestCase):
+    """E18-3..6 from design/stage-2-contract-v2.md §7."""
+
+    def test_tie_goes_to_own_plan(self):
+        st = _state()
+        a = planner._plan_own(st, 2, 3)
+        b = planner._plan_policy(st, 2, 3)
+        plan = planner.make_plan(st, 2, 3)
+        la, lb = planner._after_loss(st, 2, a), planner._after_loss(st, 2, b)
+        if la == lb:
+            self.assertEqual(plan, a)
+
+    def test_invalid_candidate_never_returned(self):
+        st = _state()
+        plan = planner.make_plan(st, 2, 3)
+        self.assertTrue(planner._valid(st, 2, 3, plan))
+
+    def test_deterministic(self):
+        st = _state()
+        self.assertEqual(planner.make_plan(st, 2, 3), planner.make_plan(st, 2, 3))
+
+    def test_frozen_excluded(self):
+        st = _state()
+        st.deps["d1"].freezes = [(0, 10)]
+        self.assertEqual(planner.make_plan(st, 2, 3), [])
