@@ -12,3 +12,10 @@
 - Expected: startup fails or raises on a corrupt complete middle line; regression test present.
 - Actual (on 0a8647c, previously accepted): engine truncates and continues.
 - Stage 1 is reopened. Re-verify on Builder's fixed hash plus `git rev-parse <hash>:stage-1`.
+
+## DEF-S1-ORACLE-3: GET /exposures differs from spec oracle at loop day 13 (seed 3)
+- Source: Reviewer Agent, review/stage-1/tests_c.py --seed 3 (exit 1), reproduced twice, deterministic.
+- Observed: exposures list differs from oracle in overdue and open set (not opened_day/fix_by). First mismatch at loop day 13.
+- Unresolved: service summary reports day 14 on the final check while the loop is at day 13. Service clock fault vs harness recording artifact not yet confirmed.
+- Evidence: /tmp/rv-s1-trace.py, /tmp/rv-s1-clock.py (preserved by Reviewer).
+- Status: OPEN. Routed to Builder Agent via Coordinator. Sign-off withheld until seed 3 passes.
