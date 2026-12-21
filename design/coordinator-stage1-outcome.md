@@ -30,3 +30,6 @@ Stage 1 is not closed until: Builder commits the fix plus a corrupt-middle-line 
 
 ## Stage 2 freeze point (Coordinator, pending)
 Status: NOT FROZEN. Candidates: 1840320 (full stage-2 implementation, 17 files) and 96ed23d (revert to 4dd88fe tree, 2 files). Head 0bb479f. No ruling is recorded until the A-P5 oracle defect (quarter_compare_s2_0-29), the stage-2 volume timings, the post-import summary comparison, and the stage-1 official samples on the candidate are resolved. The freeze hash will be named here once those are closed.
+
+## DEF-2 status (Coordinator, per Builder correction)
+DEF-2 fix is committed at 209a046 (K-WAL test on top of 703180d, c30aa9b). stage-1/app/engine.py _load raises on a complete corrupt line and leaves the file unchanged; only a torn final line is dropped. Builder reports 32 tests OK (exit 0) in stage-1/. Stage 1 stays REOPENED until Reviewer runs blackbox_check.py on a named hash (209a046 or later). Candidate hash to be named by Reviewer.
