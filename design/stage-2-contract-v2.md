@@ -140,7 +140,7 @@ Rule (binding):
 Test cases (Builder adds them to stage-2/tests, Reviewer re-derives them from this section):
 - E18-1: a state where (a) closes more weight than (b): the response is (a)'s upgrades.
 - E18-2: a state where (b) closes more weight: the response is (b)'s upgrades.
-- E18-3: equal after-plan loss: the response is (b)'s upgrades (ties go to (b), per §7 rule 3 and §8; §9 supersedes where it applies).
+- E18-3: equal after-plan loss: the response is (b)'s upgrades (ties go to (b), per v2.1 §7 rule 3 and §10; §9 supersedes where it applies).
 - E18-4: a plan from (a) or (b) that breaks rule 3 or 4 is never returned (both candidates are
   validated before the choice).
 - E18-5: frozen deployments and yanked releases are excluded from both candidates.
