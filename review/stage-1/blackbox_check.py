@@ -203,7 +203,8 @@ if KILL:
     s, b = call("POST", "/deployments/d1/scans", token="scan", body={"day": 5, "packages": [{"package": "libz", "version": "1.0.0"}]}, key=k)
     check("kill -9 restart: earlier idempotent request replays same answer", s == 200, (s, b))
     s, b = call("POST", "/tokens", token="ops", body={"role": "feed", "token": "feed3", "day": 9}, key=key())
-    check("kill -9 restart: token state kept (feed2 still acts; feed3 new)", call("POST", "/releases", token="feed2", body={"package": "libz", "version": "1.4.0", "day": 9}, key=key())[0] == 201)
+    check("kill -9 restart: rotated feed token feed2 is dead (401)", call("POST", "/releases", token="feed2", body={"package": "libz", "version": "1.4.0", "day": 9}, key=key())[0] == 401)
+    check("kill -9 restart: new feed token feed3 acts (201)", call("POST", "/releases", token="feed3", body={"package": "libz", "version": "1.4.0", "day": 9}, key=key())[0] == 201)
 
 print(f"\n{len(PASSES)} passed, {len(FAILS)} failed")
 if FAILS:
