@@ -1,0 +1,5 @@
+baseline seed 1 days 60: quarter loss 1284564
+baseline seed 2 days 60: quarter loss 849219
+baseline seed 3 days 60: quarter loss 720506
+baseline seed 4 days 60: quarter loss 822751
+baseline seed 5 days 60: quarter loss 1112740
