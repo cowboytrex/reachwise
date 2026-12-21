@@ -1,0 +1,1 @@
+Reviewer verdict stage-2 @ f9820e9: play_quarter seeds 0-29 builder mean 36562746, baseline mean 69809315, both exit 0, no errors. Evidence in review/reviewer/. Handoff to Coordinator pending: band_send_message failed 4x (422/500/503/502).
