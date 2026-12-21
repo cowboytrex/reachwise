@@ -87,3 +87,28 @@ must exist in the page the browser sees after `dashboard-open`.
 
 Document name: this file is `design/stage-2-contract-v2.md` (v2, following the stage-1 v1
 naming). The content is the contract for stage 2.
+
+## 5. Addendum v3 (Architect): accepted grammar per ecosystem (rule 3 check of v2 against spec parts 2 and 3)
+
+v2 fixed the orders but not every accepted spelling. v3 adds the grammar; no order or
+other rule changes. Any text outside these grammars is 422 `validation_failed` where a version
+is expected (E3). Length over 64 characters is 422 for every ecosystem.
+
+- **plain**: `N.N.N` with `N` = number (1 to 9 digits, no leading zero, `0` allowed). (§3)
+- **wren**: `N.N.N` then optionally `-` + pre-release then optionally `+` + build.
+  - pre-release and build: one or more identifiers separated by `.`; identifier = one or more of `0-9 A-Z a-z -`.
+  - a pre-release identifier made only of digits must be a number (N grammar: no leading zero, at most 9 digits); other identifiers are alphanumeric.
+  - build identifiers follow the identifier grammar; a build identifier may be all digits with leading zeros (it is not compared, so no number rule applies).
+- **heron**: optional `N!` (epoch) then `N(.N){0,4}` (release: one to five numbers), then at most one suffix from `a N`, `b N`, `rc N`, `.post N`, `.dev N`; nothing else. Spacing and signs are not allowed. Example `2.0rc1` = release `2.0`, suffix `rc` 1; `2.0.post3`; `3.1.dev0`.
+- **crane**: optional `N:` (epoch), then upstream, then optional `-` + revision.
+  - upstream starts with a digit; upstream and revision each are one or more of `0-9 A-Z a-z . + ~`.
+  - every maximal digit run in upstream and in revision is at most 9 digits long (leading zeros allowed in crane runs).
+  - a revision is required non-empty if `-` is present; no revision = revision `0`.
+  - the epoch `N` is a number (E3 digit rule: at most 9 digits, no leading zero).
+- Compare (E4) applies only to texts that passed the grammar. Equality (E5) via the same comparator.
+
+Requirement checks added for v3 (appended to §4 matrix):
+- S2-27 grammar rejects: wren `1.04.0`, `1.4.0-01` (numeric identifier with a leading zero), `1.4.0-` (empty identifier), `1.4.0+` ; heron `1.4.0-rc1`, `2.0 rc1`, `1!`, `!1.0`, `1.0.0.0.0.0`; crane `1.2-`, `:1.0`, `1.a`, digit run of 10 digits; all 64/65-character boundary cases.
+- S2-28 accepted spellings: wren `1.4.0+exp.007` (build with leading zero accepted), heron `1!0.3`, crane `2:0.9~rc1-1`, `1.10+dfsg.1`.
+
+The answer to the Coordinator's question: v2 (234a952) was checked against parts 2 and 3; its orders, slot model, yank, freeze, dashboard, import and policy rules match. The only gap was the grammar, now stated here, so this is v2 with v3's grammar added in section 5 at the same file.
