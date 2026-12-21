@@ -14,7 +14,7 @@ Process findings: Reviewer plan b7cf67c was committed after implementation commi
 
 Addendum: Reviewer later ACCEPTED 65e6b1999fd0efbb3cf24859b23f7d07bcdf1eb8 (logs 4e80076): build OK, 20 unit tests OK, import 204 (peaks 0.86 GiB fresh, 1.55 GiB loaded), kill -9 58/58, SIGKILL-under-load 8,674/8,674 identical replays, planner no rule 3/4 breaches. Stage 1 closure stands on both c7160b0 and 65e6b19; final stage-1 folder tree = c7160b0 (0a8647c).
 
-Known limitation (not reopened): a complete corrupt line in the middle of wal.jsonl is not handled by stage 1. The service may drop later acknowledged lines on load. Spec scope is process kill, not disk corruption. Architect raised it as DEF-WAL; Coordinator recorded it as a limitation and carried it to the stage-2 contract.
+SUPERSEDED (Coordinator ruling): the following "known limitation" wording is void; DEF-WAL is BLOCKING under D14(b) and stage 1 is reopened (see REOPENED section). Known limitation (superseded, not reopened): a complete corrupt line in the middle of wal.jsonl is not handled by stage 1. The service may drop later acknowledged lines on load. Spec scope is process kill, not disk corruption. Architect raised it as DEF-WAL; Coordinator recorded it as a limitation and carried it to the stage-2 contract.
 
 Stage-2 process record: Builder committed stage-2 implementation at 1840320 before the Reviewer's independent plan was committed. Architect confirmed the sequencing error was its instruction to begin on the copy (process error, Architect). The Reviewer's plan commit is the gate for the verdict on 1840320.
 
