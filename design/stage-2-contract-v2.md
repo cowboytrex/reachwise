@@ -158,7 +158,7 @@ Evidence for A-P5 is the 30-seed comparison on the new hash, independently re-ru
 - E18-7 is a per-seed gate: service quarter loss <= E17 policy quarter loss on each of seeds 0-29; equal counts as not worse.
 - The per-day rule is the mechanism; it does not by itself imply the quarter total, so E18-7 is checked on the quarter.
 
-## 9. Addendum v2.2 (Architect): whole-quarter E18 rule (Coordinator decision, supersedes §7 rule 3 and §8)
+## 9. Addendum v2.2 (Architect): whole-quarter E18 rule (FALLBACK ONLY; applies only if E18-7 fails, per §10 and §12)
 
 Rule (binding, replaces §7 rules 1-3 with a look-ahead over the quarter):
 1. The planner computes, for the current day, two candidate plans obeying E10 and E11: (a) its own plan; (b) the E17 policy plan.
