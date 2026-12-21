@@ -1,0 +1,18 @@
+reset 204
+3000 releases
+day 0 done in 0.1s
+day 30 done in 2.8s
+day 60 done in 6.7s
+day 90 done in 10.9s
+day 120 done in 14.8s
+day 150 done in 18.7s
+build done in 22.7s; worst scan 0.079s plan 0.043s other 0.001s
+summary {'day': 179, 'open_exposures': 13869, 'overdue': 0, 'exploited_open': 460, 'risk': 2509515}
+kill -9 + start: 0.24s
+cold start to first healthy response: 1.89s
+summary after restart identical: True
+export 200 85.6 MB in 0.83s
+import failed after 0.01s: BrokenPipeError(32, 'Broken pipe') (server closed the body early)
+summary after import identical: True (import refused, so the state is the same)
+in-flight (49 background scanners): slowest probe 0.020s, slowest background scan 0.050s
+DONE

@@ -1,0 +1,18 @@
+reset 204
+3000 releases
+day 0 done in 0.2s
+day 30 done in 7.7s
+day 60 done in 15.8s
+day 90 done in 23.9s
+day 120 done in 32.0s
+day 150 done in 40.1s
+build done in 48.0s; worst scan 0.010s plan 0.030s other 0.004s
+summary {'day': 179, 'open_exposures': 13869, 'overdue': 0, 'exploited_open': 460, 'risk': 2509515}
+kill -9 + start: 0.24s
+cold start to first healthy response: 2.01s
+summary after restart identical: True
+export 200 85.6 MB in 0.84s
+import 204 in 3.28s
+summary after import identical: True (import refused, so the state is the same)
+in-flight (49 background scanners): slowest probe 0.005s, slowest background scan 0.084s
+DONE
