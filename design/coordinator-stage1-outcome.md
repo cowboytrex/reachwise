@@ -56,3 +56,4 @@ Decision: implement the per-day E18 mechanism (stage-2-contract-v2.md section 10
 - Spec basis: stage-1.md "every response the service has sent stays true after it" requires a complete acknowledged line not to be dropped on load.
 - Decision: stage 1 stays OPEN on DEF-2. 209a046 is kept (not reverted). Reviewer verifies its full hash with blackbox_check.py including the corrupt-middle-line test.
 - If v3 §6 is committed to this repo, Coordinator will re-read it and record the change in this file.
+- E18 tie rule (Coordinator, verified in stage-2-contract-v2.md lines 134-136, 156, 179-185): binding is v2.1, ties go to (b). The "ties go to (a)" text at 0d25522 line 134 is pre-addendum and superseded. Builder implements ties -> (b); Reviewer verifies E18-3 against (b). The E18-7 whole-quarter gate applies; §9 is the fallback if it fails.
