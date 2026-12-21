@@ -71,3 +71,19 @@ unless listed here.
 Open ambiguity (decided here, report if wrong): for E13 a stage-1 document's responses are
 stored as they were; they are not re-derived. For E12 SSR is the Builder's choice; the testids
 must exist in the page the browser sees after `dashboard-open`.
+
+## 4. Addendum v2.1 (Architect): explicit checks for the spec's acceptance list
+
+| Req | Check (evidence) |
+|---|---|
+| S2-19 dashboard testids (served HTML, after `dashboard-open`) | H2-11b browser run (playwright, JS on): `dashboard-token`, `dashboard-open`, `dashboard-refresh`, `dashboard-error`, `summary-day`, `summary-open-exposures`, `summary-overdue`, `summary-exploited-open`, `summary-risk`, `exposures-ecosystem` (5 options: "" plus 4), `exposures`, `exposure-{d}/{a}`, `-package`, `-version`, `-due`, `-state`; before open no `summary-*`/`exposure-*` visible; bad token → `dashboard-error` visible and no fleet element |
+| S2-20 no external host in page | H2-11 scans every URL/src/href in served HTML and the JS: only same-origin |
+| S2-21 ecosystem parsers and orders | U2-V1..V2 (spec examples for heron, crane, wren, incl. rejects) |
+| S2-22 same-version equality | U2-V3 and H2-3 |
+| S2-23 slot counting | U2-P1 and H2-5 |
+| S2-24 yanks / freezes | H2-6..H2-9, K2-1 |
+| S2-25 import of stage-1 export | H2-10 (stage-1 export of max-volume state imported into stage 2, digest verified, responses repeated) |
+| S2-26 A-P5 per quarter | full-trajectory comparison (service vs §14 policy as planner, same seeds, 30 seeds), as v1.2 §1.5 |
+
+Document name: this file is `design/stage-2-contract-v2.md` (v2, following the stage-1 v1
+naming). The content is the contract for stage 2.
