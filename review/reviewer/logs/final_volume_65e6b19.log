@@ -1,0 +1,19 @@
+reset 204
+3000 releases
+day 0 done in 0.3s
+day 30 done in 8.0s
+day 60 done in 16.0s
+day 90 done in 24.2s
+day 120 done in 32.1s
+day 150 done in 40.2s
+build done in 48.4s; worst scan 0.012s plan 0.035s other 0.005s
+summary {'day': 179, 'open_exposures': 13869, 'overdue': 0, 'exploited_open': 460, 'risk': 2509515}
+kill -9 + start: 0.30s
+cold start to first healthy response: 2.28s
+summary after restart identical: True
+export 200 85.6 MB in 0.82s
+import 204 in 3.70s
+summary after import identical: True
+in-flight (49 background scanners): slowest probe 0.006s, slowest background scan 0.102s
+DONE
+cgroup memory.peak (whole run, 3 GiB limit): 1598820352 bytes (~1.49 GiB)
