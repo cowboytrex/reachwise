@@ -5,3 +5,10 @@
 - Observed: the stage-1 engine truncates the WAL at an unparseable complete line instead of refusing to start.
 - Reproduction: write a valid WAL with a complete corrupt line in the middle, then start the engine. Expected: non-zero exit, log names the line, file bytes unchanged. Actual: engine truncates and continues.
 - Status: OPEN. Hand back to Builder Agent via Coordinator. Verification on the fixed commit (full hash + `git rev-parse <hash>:stage-1` tree id) is pending.
+
+## DEF-2 (blocking): corrupt complete middle line in wal.jsonl
+- Same root cause as DEF-S1-WAL-1 above; Coordinator recorded it as DEF-2 in design/coordinator-stage1-outcome.md (commit de64ac8).
+- Contract: stage-1 D14(b) (design/stage-1-contract-v1.md:186).
+- Expected: startup fails or raises on a corrupt complete middle line; regression test present.
+- Actual (on 0a8647c, previously accepted): engine truncates and continues.
+- Stage 1 is reopened. Re-verify on Builder's fixed hash plus `git rev-parse <hash>:stage-1`.
