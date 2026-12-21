@@ -1,4 +1,5 @@
 """Request handling: routing, the check order of spec section 4, idempotency, durability."""
+import gc
 import hashlib
 import json
 import os
@@ -518,5 +519,10 @@ class Engine:
             raise
         except Exception:
             raise invalid("not an export document")
+        # Drop the parsed document before the swap so the peak holds one copy of the state
+        # plus one parsed copy, not two states plus the document.
+        del doc, rebuilt, core, ops, raw
         self._rewrite(state)
+        del state
+        gc.collect()
         return 204, None
