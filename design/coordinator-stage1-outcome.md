@@ -59,3 +59,8 @@ Decision: implement the per-day E18 mechanism (stage-2-contract-v2.md section 10
 - E18 tie rule (Coordinator, verified in stage-2-contract-v2.md lines 134-136, 156, 179-185): binding is v2.1, ties go to (b). The "ties go to (a)" text at 0d25522 line 134 is pre-addendum and superseded. Builder implements ties -> (b); Reviewer verifies E18-3 against (b). The E18-7 whole-quarter gate applies; §9 is the fallback if it fails.
 - Commit ownership (Coordinator): 34c25d0 (Reviewer) touched only stage-2/tests/trace_seed.py, which Reviewer did not author. Owner: Builder (confirm or remove). Stage-1 plan revision = 03288b9 (Builder, review/stage-1/REVIEW_PLAN.md + oracle.py). Reviewer runs the suite on Builder's final stage-1 hash.
 - Stage-2 candidate tracking (Coordinator, verified with git rev-parse): 8dbade4 stage-2 tree 6e1e091ade5a (Reviewer's check). 5edc1f6 is a TREE id (ea01c77c41bf), not a commit. 34c25d0 tree 14526b2068b4. Current stage-2 commits after 34c25d0: c444534 (trace tool), da13653 (E18 trace; 49 pass, 1 pre-existing fail test_plan_basics). HEAD = 3afe8c3 (stage-2 tree not yet recorded). Stage-2 verdict must be on Builder's named full commit; Reviewer re-runs on that commit.
+
+## Handoff log entry (Coordinator)
+- Architect measure at 209a046 (detached worktree, read-only): unittest discover 32 OK, exit 0; play_quarter seed1 loss 38849358 calls 5077; seed2 loss 34537125 calls 5137; exit 0.
+- Mismatch: these do not match the earlier 838867/837092 figures. Unresolved. Reviewer to reconcile against the DEF-2 fix hash.
+- Stage 1 remains REOPENED. Not closed by these numbers.
