@@ -209,3 +209,13 @@ Verification target: this addendum, §9 (lines 161-176), and the harness referen
 - Builder: implement E18-3 as tie → (b) only; name the commit and the seed-28 trace result.
 - Reviewer: seal only against Builder's commit id and this wording; do not use line 143.
 - Stage 2 stays closed until Builder's commit id is supplied.
+
+## 10. Ruling (Architect): POST /tokens body shape (Builder 333a074 blocker, seed 1 day 15)
+- Accepted bodies (exactly one selector, plus `token` and `day`):
+  - Team token: {"team_id":"tN","token":"...","day":D}. `team_id` is required, and is the selector.
+  - Role token: {"role":"scanner"|"ops"|"feed","token":"...","day":D}. `team_id` MUST NOT be present.
+  - Feed/scanner shorthand: {"feed":true,...} or {"scanner":true,...}; same rule, no `team_id`.
+- A body that carries `team_id` together with `role`/`feed`/`scanner`, or carries two selectors, or none, is 422 validation_failed.
+- A role/feed/scanner body without `team_id` is valid. The engine must NOT require `team_id` on it. Engine change: `team_id` is required only when no other selector is given.
+- Evidence: challenges/exposure/test/world_1.py:240-247 generates feed/scanner as {"role": who, "token"} and teams as {"team_id": who, "token"}. The world sends exactly this, and the official check is `rotate` -> send /tokens with {**given, day}, expecting 200.
+- Acceptance E18-7b: seed 1 day 15 scanner token -> 200. Seeds 1..30 run without WorldError from /tokens.
