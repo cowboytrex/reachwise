@@ -191,3 +191,14 @@ test_release_and_advisory and test_scan_exposure_lifecycle are expected. Stage-2
 (Ecosystems section) makes `ecosystem` a field of every package-bearing record, and E1/E7
 here encode it. Those four tests predate that change and must be updated to the stage-2
 shapes (default `plain`) rather than reverted. Not a regression in stage-1 behaviour.
+
+## 10. Addendum v2.3 (Architect): look-ahead day-advance and quarter end (Coordinator decision)
+
+Source of truth: official harness `challenges/exposure/test/world_1.py`, `World.step` (lines ~604-622) and `finished()` (line ~602). Not invented here.
+
+1. Quarter end: the quarter ends when `day >= len(quarter["days"])`. The last simulated day is index `len(quarter["days"]) - 1`. The look-ahead runs from the current day through that index, inclusive.
+2. Per-day order, as in `World.step`: (a) publish events; (b) apply changes; (c) rotate tokens; (d) apply deploys to truth; (e) report scans; (f) plan (the candidate); (g) compare; (h) loss over held exposures: `held` = exposures holding after the plan; `began[(d,a)]` = the day first seen holding, kept while it holds; loss += `risk(day, [(d, a, due(a, began, day))])`.
+3. The day advances by 1 after (h).
+4. The look-ahead must not simulate past index `len(quarter["days"]) - 1`. A state with no remaining days contributes loss 0.
+
+Verification target: this addendum, §9 (lines 161-176), and the harness reference above. Builder implements this order only after v2.3 is committed.
