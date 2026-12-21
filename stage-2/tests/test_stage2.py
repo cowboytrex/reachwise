@@ -53,6 +53,23 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(cmp("wren", "1.4.0-rc.2+exp.7", "1.4.0"), -1)
         self.assertIsNone(versions.parse("wren", "1.4.0-01"))
 
+    def test_v3_grammar_rejects_and_accepts(self):
+        rejects = {"wren": ["1.04.0", "1.4.0-01", "1.4.0-", "1.4.0+"],
+                   "heron": ["1.4.0-rc1", "2.0 rc1", "1!", "!1.0", "1.0.0.0.0.0"],
+                   "crane": ["1.2-", ":1.0", "1" + "0" * 9 + ".0"]}
+        accepts = {"wren": ["1.4.0+exp.007", "1.4.0-rc.2+exp.7"],
+                   "heron": ["1!0.3", "2.0rc1", "2.0.post3", "3.1.dev0"],
+                   "crane": ["2:0.9~rc1-1", "1.10+dfsg.1"]}
+        for eco, texts in rejects.items():
+            for t in texts:
+                self.assertIsNone(versions.parse(eco, t), (eco, t))
+        for eco, texts in accepts.items():
+            for t in texts:
+                self.assertIsNotNone(versions.parse(eco, t), (eco, t))
+        # 64 characters accepted, 65 rejected
+        self.assertIsNotNone(versions.parse("wren", "1.0.0-" + "a" * 58))
+        self.assertIsNone(versions.parse("wren", "1.0.0-" + "a" * 59))
+
     def test_text_longer_than_64_is_rejected(self):
         self.assertIsNone(versions.parse("wren", "1.0.0-" + "a" * 64))
 
