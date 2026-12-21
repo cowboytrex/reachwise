@@ -165,14 +165,37 @@ def _after_loss(state, day, upgrades):
     return total
 
 
+QUARTER_END = 60  # contract v2.2 section 9: whole-quarter look-ahead runs to day 60
+
+
+def _after_loss(state, day, plan):
+    """Contract v2.2 section 9: the sum over every day from `day` to QUARTER_END of the section 11
+    weights of the exposures that hold after `plan` is carried out and then simulated with the
+    same candidate rule on the state reached. Only events already known are used: no new
+    advisories, scans or changes. Each day uses that day's criticality, exploited and overdue."""
+    new_pk = {(u["deployment_id"], u["ecosystem"], u["package"]): u["version"] for u in plan}
+    total = 0
+    d = day
+    while d <= QUARTER_END:
+        for dep_id in state.dep_order:
+            dep = state.deps[dep_id]
+            for (eco, pkg), run_text in dep.packages.items():
+                text = new_pk.get((dep_id, eco, pkg), run_text)
+                for aid in state.cover(eco, pkg, text):
+                    e = {"fix_by": state.exposures[dep_id].get(aid, {}).get(
+                        "fix_by", d + fix_days(state.advisories[aid][0]["severity"]))}
+                    total += state.weight(dep, aid, e, d)
+        d += 1
+    return total
+
+
 def make_plan(state, day, slots):
-    """E18 (v2.1): choose between the planner's own plan (a) and the E17 policy plan (b). Both
-    are validated against rules 3 and 4. (a) is carried out only when its after-plan loss is
-    strictly lower than (b)'s; ties go to (b). A candidate that fails validation is never chosen."""
+    """E18 (contract v2.2 section 9): candidate (a) is carried out only when its whole-quarter
+    after-plan loss is strictly lower than (b)'s; equal totals go to (b). Both are validated
+    against rules 3 and 4 and an invalid candidate is never chosen."""
     own = _plan_own(state, day, slots)
     pol = _plan_policy(state, day, slots)
     best = None
-    # (b) is the baseline and is tried first; (a) replaces it only on a strictly lower loss.
     for plan in (pol, own):
         if not _valid(state, day, slots, plan):
             continue
