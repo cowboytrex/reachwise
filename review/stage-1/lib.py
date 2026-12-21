@@ -110,7 +110,8 @@ def plan(day, slots, **kw):
 
 
 def exposures(role="ops", **params):
-    q = "&".join(f"{k}={v}" for k, v in params.items())
+    import urllib.parse as _u
+    q = "&".join(f"{k}={_u.quote(str(v), safe='/')}" for k, v in params.items())
     return get(role, "/exposures" + ("?" + q if q else ""))
 
 

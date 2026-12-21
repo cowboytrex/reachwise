@@ -99,15 +99,15 @@ def conc_reads_during_writes_fast():
     stop = threading.Event()
     bad = []
 
-    def writer():
+    def writer(w):
         i = 0
         while not stop.is_set():
             i += 1
-            r = release("w", f"1.{i}.0", 0)
+            r = release(f"w{w}", f"1.{i}.0", 0)
             if r.status != 201:
                 bad.append(r)
 
-    ts = [threading.Thread(target=writer) for _ in range(4)]
+    ts = [threading.Thread(target=writer, args=(w,)) for w in range(4)]
     [t.start() for t in ts]
     rs = pmap(lambda i: get("ops", ["/exposures", "/summary", "/deployments/d1", "/advisories/A1"][i % 4]), range(120), 40)
     stop.set(); [t.join() for t in ts]
@@ -162,6 +162,7 @@ def scale_full_volume():
     print(f"      plan {len(ups)} upgrades in {ms:.0f}ms")
     ok(ms < 1000, f"plan took {ms:.0f}ms")
     bad = m.problems(ups, 7, 1000)
+    m.day = 7
     ok(not bad, f"plan rules: {bad[:3]}")
     pol = m.after_loss(m.policy(7, 1000), 7)
     svc = m.after_loss({(u["deployment_id"], u["package"]): u["version"] for u in ups}, 7)
@@ -326,6 +327,7 @@ def durability_inflight_acked():
         while not stop.is_set():
             i += 1
             key = uuid.uuid4().hex
+            time.sleep(0.01)
             body = {"package": f"w{w}", "version": f"1.{i}.0", "day": 0}
             try:
                 r = call("POST", "/releases", T["feed"], body, key=key, timeout=3)

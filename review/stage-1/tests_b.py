@@ -383,7 +383,7 @@ def idem_replay_and_reuse():
     # exploited / tokens
     good(advisory("E1", "s", [rng()], 5, 1, 42), 201)
     x1 = post("feed", "/advisories/E1/exploited", {"day": 43}, key="ex1")
-    good(post("ops", "/plans", {"day": 50, "slots": 0}))
+    good(post("ops", "/plans", {"day": 50, "slots": 0}), 201)
     x2 = post("feed", "/advisories/E1/exploited", {"day": 43}, key="ex1")
     eq((x2.status, x2.body), (x1.status, x1.body))
     t1 = post("ops", "/tokens", {"role": "scanner", "token": "scan-n", "day": 50}, key="tk1")
