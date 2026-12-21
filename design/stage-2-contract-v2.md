@@ -183,3 +183,11 @@ Acceptance gate: E18-7 (§7) is a whole-quarter check. Service quarter loss <= E
 Seed-28 trace (Builder, required before any E18 code is considered accepted): for each day, record (a)'s and (b)'s after-plan loss and the exposures each plan closes.
 
 E18 test cases: E18-1, E18-2, E18-3 (ties → (b)), E18-4, E18-5, E18-6, E18-7 (gate). E18-8a-d apply only if §9 is selected.
+
+## Architect note: stage-1 test failures on stage-2 tree (E1/E7)
+
+The stage-1 failures in test_plan_basics, test_plan_prefers_big_closers_and_avoids_new_exposure,
+test_release_and_advisory and test_scan_exposure_lifecycle are expected. Stage-2 spec
+(Ecosystems section) makes `ecosystem` a field of every package-bearing record, and E1/E7
+here encode it. Those four tests predate that change and must be updated to the stage-2
+shapes (default `plain`) rather than reverted. Not a regression in stage-1 behaviour.
