@@ -39,3 +39,6 @@ Freeze point: 1840320 (stage-2 implementation commit: ecosystems, version orders
 
 ## Stage-2 open item: A-P5 (Coordinator log)
 Reviewer reproduced Builder's A-P5 finding on ea01c77 (seeds 1, 7, 8, 12: svc worse than policy, plan_problems=0 in all). Evidence: reviews/stage-2/a5-repro-seeds-1-7-8-12.txt. Verdict pending Architect's ruling on whether this fails A-P5. Stage 2 is frozen at 1840320 and is not closed.
+
+## S1-D1..S1-D3 gap (Coordinator log)
+Architect reports zero matches for S1-D1..S1-D3 in design/stage-1-contract-v1.md and no text for them anywhere in the repo or challenge checkout. They remain UNVERIFIED and UNDEFINED. Recorded as an open gap; not a stage-1 pass condition until a defined source exists.
