@@ -33,3 +33,6 @@ Status: NOT FROZEN. Candidates: 1840320 (full stage-2 implementation, 17 files) 
 
 ## DEF-2 status (Coordinator, per Builder correction)
 DEF-2 fix is committed at 209a046 (K-WAL test on top of 703180d, c30aa9b). stage-1/app/engine.py _load raises on a complete corrupt line and leaves the file unchanged; only a torn final line is dropped. Builder reports 32 tests OK (exit 0) in stage-1/. Stage 1 stays REOPENED until Reviewer runs blackbox_check.py on a named hash (209a046 or later). Candidate hash to be named by Reviewer.
+
+## Stage-2 freeze RULING (Coordinator)
+Freeze point: 1840320 (stage-2 implementation commit: ecosystems, version orders, slot model, yanks, freezes, dashboard, export v2/import v1+v2 on the stage-1 copy). Rationale: it is the stage-2 implementation commit named in this file; 96ed23d is a revert that restores 4dd88fe's stage-2 tree, so it is not the implementation freeze. Both are ancestors of 209a046. Stage 2 is frozen at 1840320 and must not change while the stage-2 spec is open.
