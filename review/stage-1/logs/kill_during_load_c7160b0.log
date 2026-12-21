@@ -1,0 +1,5 @@
+acknowledged before kill: 9038, total acknowledged: 9177
+healthy after 0.00s
+replay of 9177 acknowledged keys: 9177 identical, 0 differ
+deployment last_scan_day vs acknowledged: 20 ok, 0 mismatched
+VERDICT PASS
