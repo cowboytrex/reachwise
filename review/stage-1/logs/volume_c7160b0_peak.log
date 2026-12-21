@@ -1,0 +1,19 @@
+reset 204
+3000 releases
+day 0 done in 0.2s
+day 30 done in 7.9s
+day 60 done in 15.6s
+day 90 done in 23.2s
+day 120 done in 31.2s
+day 150 done in 39.3s
+build done in 47.2s; worst scan 0.011s plan 0.032s other 0.002s
+summary {'day': 179, 'open_exposures': 13869, 'overdue': 0, 'exploited_open': 460, 'risk': 2509515}
+kill -9 + start: 0.02s
+cold start to first healthy response: 0.00s
+summary after restart identical: True
+export 200 85.6 MB in 0.91s
+import 204 in 3.06s
+summary after import identical: True
+in-flight (49 background scanners): slowest probe 0.018s, slowest background scan 0.105s
+DONE
+memory.peak bytes after full run: 1570045952 (1.46 GiB)
