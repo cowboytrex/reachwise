@@ -1,0 +1,9 @@
+Reviewer repro of A-P5 on ea01c77 (tree of stage-2 app), serial, script quarter_compare_s2.py (Builder's, unchanged)
+seed 1 svc=293357 policy=292265 WORSE
+TOTAL svc=293357 policy=292265 seeds_worse=1 plan_problems=0
+seed 7 svc=409955 policy=407018 WORSE
+TOTAL svc=409955 policy=407018 seeds_worse=1 plan_problems=0
+seed 8 svc=2487293 policy=2481271 WORSE
+TOTAL svc=2487293 policy=2481271 seeds_worse=1 plan_problems=0
+seed 12 svc=63992 policy=63732 WORSE
+TOTAL svc=63992 policy=63732 seeds_worse=1 plan_problems=0
