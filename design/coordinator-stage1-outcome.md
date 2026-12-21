@@ -64,3 +64,8 @@ Decision: implement the per-day E18 mechanism (stage-2-contract-v2.md section 10
 - Architect measure at 209a046 (detached worktree, read-only): unittest discover 32 OK, exit 0; play_quarter seed1 loss 38849358 calls 5077; seed2 loss 34537125 calls 5137; exit 0.
 - Mismatch: these do not match the earlier 838867/837092 figures. Unresolved. Reviewer to reconcile against the DEF-2 fix hash.
 - Stage 1 remains REOPENED. Not closed by these numbers.
+
+## Stage-2 contract hash check (Coordinator)
+- Architect cites design/stage-2-contract-v2.md at 66ba12b, sha256 1b93d3bdb6867874: verified (git show 66ba12b).
+- Current HEAD version (5893eac, "correct A-P5 citations") sha256 bf8338db833b86d6: differs.
+- Stage-2 gate must name which revision is binding. Unresolved. Stage 2 stays blocked on Stage 1.
