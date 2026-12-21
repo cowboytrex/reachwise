@@ -1,0 +1,7 @@
+Reviewer independent import memory check, 65e6b1999fd0efbb3cf24859b23f7d07bcdf1eb8 (image rv-stage1:65e6b19-nonet, built --network none)
+Fresh container, --cpus 2 --memory 3g, empty volume.
+Input: band-work/checks/builder-mem/full_export.json, 151,070,494 bytes (same file Builder used).
+cgroup memory.peak before import: 22,269,952 bytes
+POST /_test/import -> HTTP 204, 6.16 s
+cgroup memory.peak after import (whole container): 1,592,832,000 bytes (~1.48 GiB), limit 3 GiB
+memory.current after import: 1,312,571,392 bytes
