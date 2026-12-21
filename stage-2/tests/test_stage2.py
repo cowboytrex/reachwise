@@ -288,3 +288,22 @@ class WalCorruption(unittest.TestCase):
             f.write(b'{"t":"op","n":"release"')          # no newline: a torn write
         e2 = Engine(d, fsync=False)
         self.assertIsNotNone(e2.state)
+
+    def test_torn_tail_keeps_earlier_acknowledged_responses(self):
+        d = tempfile.mkdtemp()
+        e = Engine(d, fsync=False)
+        e.handle("POST", "/_test/reset", {}, {}, json.dumps(RESET).encode())
+        st, _ = e.handle("POST", "/releases", {}, {"authorization": "Bearer f",
+                                                   "idempotency-key": "kt1"},
+                         json.dumps({"package": "tp", "version": "1.0.0", "day": 0}).encode())
+        self.assertEqual(st, 201)
+        path = os.path.join(d, "wal.jsonl")
+        with open(path, "ab") as f:
+            f.write(b'{"t":"op","n":"release"')
+        e2 = Engine(d, fsync=False)
+        st, _ = e2.handle("POST", "/releases", {}, {"authorization": "Bearer f",
+                                                    "idempotency-key": "kt1"},
+                          json.dumps({"package": "tp", "version": "1.0.0", "day": 0}).encode())
+        self.assertNotEqual(st, 500)
+        with open(path, "rb") as fh:
+            self.assertTrue(fh.read().endswith(b"\n"))
