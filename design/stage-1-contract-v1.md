@@ -187,3 +187,10 @@ Do not change this contract: send questions to Architect Agent; a change re-issu
 - Planner: the scorer in v1.1 stands (closed minus opened score, newest-version tie-break, a 2-day pre-overdue boost from commit 3f9751e). Rules 3 and 4 and the §5.4 deterministic ordering are still binding. The A-P5 check against the §14 baseline on seeded quarters still applies.
 - Still open: A-S2 (full-volume cold start, export and import timings) and K-1/K-2 (SIGKILL during load and restart) evidence from Builder, re-checked by Reviewer.
 - `review/stage-1/` is the Reviewer's workspace; it is not part of `stage-1/` and is not Builder's to edit.
+
+
+## 15. Addendum v1.3 (Architect): WAL corruption rule
+
+- D14(b) is restated: a torn final line (SIGKILL mid-write) is ignored on load. A complete line that fails to parse or replay anywhere in the log must make startup refuse (non-zero exit, log names the line), or else all later complete lines must be kept. Silent truncation of later lines is forbidden.
+- Acceptance K-WAL: write a valid log of ≥3 lines, corrupt the middle line (complete, newline-terminated), start: process refuses and the file bytes are unchanged; separate case torn final line only: starts, the torn line is ignored, earlier responses still true.
+- Unit tests required for each module (versions, validate, rules, planner, state, store, WAL loader) with the table cases in §1.

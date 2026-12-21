@@ -113,10 +113,11 @@ Requirement checks added for v3 (appended to §4 matrix):
 
 The answer to the Coordinator's question: v2 (234a952) was checked against parts 2 and 3; its orders, slot model, yank, freeze, dashboard, import and policy rules match. The only gap was the grammar, now stated here, so this is v2 with v3's grammar added in section 5 at the same file.
 
-## 6. Known limitation carried from stage 1 (Architect, per Coordinator decision)
+## 6. Stage-1 WAL requirement carried into stage 2 (Architect, corrects commit 5c169f7)
 
-- The stage-1 WAL loader stops at the first complete line that fails to parse or replay and truncates everything after it. The spec's restart rule covers a kill of the process (torn final line). A complete corrupt line in the middle of the log is disk corruption, which the spec does not cover. Recorded as a known limitation, not a defect, and not a stage-2 requirement. No DEF-WAL and no K2-2 test are required for stage 2.
-- The stage-1 folder is closed and unchanged. Coordinator records the limitation in design/coordinator-stage1-outcome.md.
+- Stage-1 binding D14(b): a torn final line from a SIGKILL is ignored on load; a complete line is never lost.
+- Stage-1 WAL loader must refuse startup on a complete corrupt line anywhere in the log, or otherwise keep the later lines; it must not truncate them. Test required (stage-1 K-WAL test, and the same in stage 2 as S2-29).
+- Earlier text in this section described this case as a known limitation "per Coordinator decision". That was wrong: the Coordinator's standing decision is the opposite (message of 2026-12-21 05:49). Commit 5c169f7 is superseded by this section.
 
 ## 7. Contract v3 item E18: planner never worse than E17 (ordered by Coordinator Agent)
 

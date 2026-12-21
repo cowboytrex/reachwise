@@ -13,6 +13,7 @@ rule 4 forbids leaving a slot empty while a closing upgrade exists.
 import math
 
 from . import versions
+from .state import fix_days
 
 
 def _exploit_factor(adv, day):
@@ -29,7 +30,8 @@ def _exploit_factor(adv, day):
     return 1.0 + 9.0 * q
 
 
-def make_plan(state, day, slots):
+def _plan_own(state, day, slots):
+    """Candidate (a): the planner's own greedy plan (E10)."""
     wd = day % 7
     items = []
     for dep_id in state.dep_order:
@@ -81,3 +83,96 @@ def make_plan(state, day, slots):
         out.append({"deployment_id": dep_id, "ecosystem": eco, "package": pkg,
                     "version": text})
     return out
+
+
+def _valid(state, day, slots, upgrades):
+    """Rules 3 and 4 of section 1 (E10/E11) for a candidate: slots, one upgrade per (deployment,
+    package), windows, frozen, released, not yanked, newer, and not already inside the range."""
+    wd = day % 7
+    if len(upgrades) > slots:
+        return False
+    seen = set()
+    shared = set()
+    count = 0
+    for u in upgrades:
+        dep_id, eco, pkg, text = u["deployment_id"], u["ecosystem"], u["package"], u["version"]
+        if (dep_id, eco, pkg) in seen:
+            return False
+        seen.add((dep_id, eco, pkg))
+        dep = state.deps.get(dep_id)
+        if dep is None or wd not in dep.windows or dep.frozen(day):
+            return False
+        run = versions.make(eco, dep.packages[(eco, pkg)])
+        rec = next((r for r in state.targets_after(eco, pkg, run) if r.text == text), None)
+        if rec is None:
+            return False
+        release = (eco, pkg, text)
+        cost = 0 if (eco != "plain" and release in shared) else 1
+        shared.add(release)
+        count += cost
+    return count <= slots
+
+
+def _plan_policy(state, day, slots):
+    """Candidate (b): the E17 policy plan on the service state. Exposures in windows, heaviest
+    weight first; for each, the lowest newer legal version outside the advisory's ranges;
+    first version per (deployment, package), stopping at `slots` upgrades."""
+    wd = day % 7
+    cand = []
+    for dep_id in state.dep_order:
+        dep = state.deps[dep_id]
+        if wd not in dep.windows or dep.frozen(day):
+            continue
+        for aid, e in state.exposures[dep_id].items():
+            adv = state.advisories[aid][0]
+            key = (e["ecosystem"], e["package"])
+            run = versions.make(e["ecosystem"], dep.packages[key])
+            ok = [r for r in state.targets_after(e["ecosystem"], e["package"], run)
+                  if aid not in state.cover(e["ecosystem"], e["package"], r.text)]
+            if ok:
+                w = state.weight(dep, aid, e, day)
+                cand.append((-w, dep_id, aid, e["ecosystem"], e["package"], ok[0].text))
+    cand.sort()
+    out, used = [], set()
+    for _, dep_id, aid, eco, pkg, text in cand:
+        if len(out) >= slots:
+            break
+        if (dep_id, eco, pkg) in used:
+            continue
+        used.add((dep_id, eco, pkg))
+        out.append({"deployment_id": dep_id, "ecosystem": eco, "package": pkg, "version": text})
+    return out
+
+
+def _after_loss(state, day, upgrades):
+    """Sum of the section 11 weights of every exposure that holds once `upgrades` is carried out
+    on `day`, with that day's criticality, exploited and overdue state (the quarter-loss
+    measure). An exposure that holds now keeps its stored fix_by; one that newly holds is
+    scored with fix_by = day + fix_days(severity), as the quarter loss does."""
+    new_pk = {(u["deployment_id"], u["ecosystem"], u["package"]): u["version"] for u in upgrades}
+    total = 0
+    for dep_id in state.dep_order:
+        dep = state.deps[dep_id]
+        held = state.exposures[dep_id]
+        for (eco, pkg), run_text in dep.packages.items():
+            text = new_pk.get((dep_id, eco, pkg), run_text)
+            for aid in state.cover(eco, pkg, text):
+                if aid in held:
+                    e = held[aid]
+                else:
+                    e = {"fix_by": day + fix_days(state.advisories[aid][0]["severity"])}
+                total += state.weight(dep, aid, e, day)
+    return total
+
+
+def make_plan(state, day, slots):
+    """E18: carry out the candidate with the lower after-plan loss; ties go to (a)."""
+    a = _plan_own(state, day, slots)
+    b = _plan_policy(state, day, slots)
+    if not _valid(state, day, slots, a):
+        a = []
+    if not _valid(state, day, slots, b):
+        b = []
+    loss_a = _after_loss(state, day, a)
+    loss_b = _after_loss(state, day, b)
+    return a if loss_a <= loss_b else b
