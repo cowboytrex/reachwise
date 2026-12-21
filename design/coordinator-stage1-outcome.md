@@ -27,3 +27,6 @@ FINAL STAGE-1 SIGN-OFF: Reviewer ACCEPTED stage-1 at 0a8647c453ee20e2f00cec171aa
 Stage 1 closure at 0a8647c is REOPENED. DEF-2 (complete corrupt middle line in wal.jsonl) is BLOCKING under design/stage-1-contract-v1.md line 186 (D14(b)): a complete line is never lost; a corrupt complete line must fail startup or be reported as an error, not silently truncated. The "known limitation (not reopened)" note above and the "DEF-2 non-blocking" verdict are superseded.
 
 Stage 1 is not closed until: Builder commits the fix plus a corrupt-middle-line regression test and posts the full hash; Reviewer verifies that exact hash; stage-2 is not started on the unfixed tree.
+
+## Stage 2 freeze point (Coordinator, pending)
+Status: NOT FROZEN. Candidates: 1840320 (full stage-2 implementation, 17 files) and 96ed23d (revert to 4dd88fe tree, 2 files). Head 0bb479f. No ruling is recorded until the A-P5 oracle defect (quarter_compare_s2_0-29), the stage-2 volume timings, the post-import summary comparison, and the stage-1 official samples on the candidate are resolved. The freeze hash will be named here once those are closed.
