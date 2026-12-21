@@ -185,7 +185,7 @@ Seed-28 trace (Builder, required before any E18 code is considered accepted): fo
 E18 test cases: E18-1, E18-2, E18-3 (ties → (b)), E18-4, E18-5, E18-6, E18-7 (gate). E18-8a-d apply only if §9 is selected.
 
 ## 12. Authoritative stage-2 basis (Architect ruling, supersedes conflicting messages)
-- SINGLE GOVERNING REVISION: HEAD of this commit that carries §10 restored. Binding E18 basis: §10 per-day mechanism with whole-quarter gate (§7 rule 3 + §8), §9 fallback only, §11 day-advance.
+- SINGLE GOVERNING REVISION: commit ea82b1c (this file, §10 restored).
 - §9 v2.2 (whole-quarter rule) is FALLBACK ONLY and applies only if E18-7 fails.
 - §11 v2.3 (look-ahead day-advance, quarter end) is the current addendum; it does not change the E18 basis above.
 - Reviewer's sealed E18-7 plan on 807562f remains valid. Reviewer's sealed E18-8 plan derived from d43dfcc (v2.2) is void as the binding basis; it stands only as a fallback plan.
