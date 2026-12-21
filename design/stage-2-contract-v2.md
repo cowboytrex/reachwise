@@ -112,3 +112,8 @@ Requirement checks added for v3 (appended to §4 matrix):
 - S2-28 accepted spellings: wren `1.4.0+exp.007` (build with leading zero accepted), heron `1!0.3`, crane `2:0.9~rc1-1`, `1.10+dfsg.1`.
 
 The answer to the Coordinator's question: v2 (234a952) was checked against parts 2 and 3; its orders, slot model, yank, freeze, dashboard, import and policy rules match. The only gap was the grammar, now stated here, so this is v2 with v3's grammar added in section 5 at the same file.
+
+## 6. Known limitation carried from stage 1 (Architect)
+
+- The stage-1 WAL loader stops at the first complete line that fails to parse or replay and truncates everything after it. This is safe for a torn final line, which is the only case the stage-1 contract (v1.2 condition b) covers. For a corrupt complete line in the middle, stage 1 silently drops later acknowledged operations. The stage-1 folder is closed and is not changed here.
+- Stage 2 must not inherit the silent drop. Required behaviour for stage 2 is either to refuse to start with a clear error or to keep the lines after a corrupt one. Tracked as DEF-WAL for stage-2 review; any stage-2 change must come with a test for it (K2-2).
