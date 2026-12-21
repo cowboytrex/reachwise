@@ -257,3 +257,34 @@ class Api(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WalCorruption(unittest.TestCase):
+    """K2-2: a corrupt complete line in the middle of the log must not silently drop later lines."""
+
+    def test_middle_corrupt_line_refuses_to_start(self):
+        d = tempfile.mkdtemp()
+        e = Engine(d, fsync=False)
+        e.handle("POST", "/_test/reset", {}, {}, json.dumps(RESET).encode())
+        for i in range(3):
+            e.handle("POST", "/releases", {}, {"authorization": "Bearer f",
+                                               "idempotency-key": "k%d" % i},
+                     json.dumps({"package": "p%d" % i, "version": "1.0.0", "day": 0}).encode())
+        path = os.path.join(d, "wal.jsonl")
+        lines = open(path, "rb").read().split(b"\n")
+        lines[2] = b"{corrupt"                       # line 3 of 5 (reset + 3 releases + empty)
+        open(path, "wb").write(b"\n".join(lines))
+        size = os.path.getsize(path)
+        with self.assertRaises(RuntimeError):
+            Engine(d, fsync=False)
+        self.assertEqual(os.path.getsize(path), size)  # nothing truncated
+
+    def test_torn_final_line_is_dropped(self):
+        d = tempfile.mkdtemp()
+        e = Engine(d, fsync=False)
+        e.handle("POST", "/_test/reset", {}, {}, json.dumps(RESET).encode())
+        path = os.path.join(d, "wal.jsonl")
+        with open(path, "ab") as f:
+            f.write(b'{"t":"op","n":"release"')          # no newline: a torn write
+        e2 = Engine(d, fsync=False)
+        self.assertIsNotNone(e2.state)
