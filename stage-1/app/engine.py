@@ -203,8 +203,11 @@ class Engine:
                     state = State(rec["b"])
                 else:
                     state.replay(rec)
-            except Exception:
-                break
+            except Exception as e:
+                # A complete (newline-terminated) line that does not replay is corruption,
+                # not a torn write: its response may have been sent. Refuse to start rather
+                # than silently truncate acknowledged writes after it.
+                raise RuntimeError(f"corrupt WAL record at byte {pos}: {e}")
             pos = nl + 1
             good = pos
         if good != len(data):

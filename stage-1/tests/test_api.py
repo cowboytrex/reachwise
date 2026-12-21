@@ -517,6 +517,27 @@ class Durability(Base):
         self.assertEqual(self.feed("/releases", {"package": "q", "version": "1.0.0",
                                                  "day": 20})[0], 201)
 
+    def test_corrupt_middle_line_is_not_truncated(self):
+        self.populate()
+        self.s.kill9()
+        path = os.path.join(self.tmp.name, "wal.jsonl")
+        with open(path, "rb") as f:
+            lines = f.read().split(b"\n")
+        size_before = os.path.getsize(path)
+        lines.insert(1, b'{"t":"op","n":"rel')  # a complete, corrupt line in the middle
+        with open(path, "wb") as f:
+            f.write(b"\n".join(lines))
+        size_mid = os.path.getsize(path)
+        self.assertGreater(size_mid, size_before)
+        self.s.proc = None
+        try:
+            self.s.start()
+            started = True
+        except RuntimeError:
+            started = False
+        self.assertFalse(started)
+        self.assertEqual(os.path.getsize(path), size_mid)
+
     def test_export_import_round_trip(self):
         self.populate()
         st, doc = self.s.call("GET", "/_test/export", key=None)
