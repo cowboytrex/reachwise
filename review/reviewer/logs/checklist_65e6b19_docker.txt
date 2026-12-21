@@ -1,0 +1,6 @@
+Reviewer checks on 65e6b1999fd0efbb3cf24859b23f7d07bcdf1eb8 (Docker, serial)
+1. docker build --network none (stage-1 from git archive of 65e6b19): exit 0, image f0dfb3617cfe
+2. container run -e PORT=8080 -p 18102:8080, named volume: /health 200
+3. blackbox_check.py --kill (docker kill -s KILL + start): 58 passed, 0 failed
+4. kill_during_load.py (SIGKILL under 20 writers): replay of 9476 acknowledged keys identical, 0 differ; last_scan_day 20 ok; VERDICT PASS
+5. WAL middle-line corruption (Architect risk): wal.jsonl had 9525 lines; line 4762 (complete JSON) replaced by an invalid line; restart: server came up healthy (200) with no error; WAL truncated to 4762 lines; summary afterwards day 0, open_exposures 0. Later ops silently lost. DEF-2 (robustness, non-blocking for stage 1: kill -9 can only tear the last line, and that case is handled).
