@@ -124,11 +124,11 @@ s, b = call("POST", "/deployments/d1/changes", token="ops", body={"day": 2, "cri
 check("stale_time 409", s == 409 and b["error"]["code"] == "stale_time", (s, b))
 # idempotency: retry of earlier request still answered (replay of scan key)
 k = key()
-body = {"day": 5, "packages": []}
+body = {"day": 5, "packages": [{"package": "libz", "version": "1.0.0"}]}
 s1, b1 = call("POST", "/deployments/d1/scans", token="scan", body=body, key=k)
 s2, b2 = call("POST", "/deployments/d1/scans", token="scan", body=body, key=k)
 check("idempotent replay same answer", s1 == 200 and (s1, b1) == (s2, b2), (s1, s2))
-s, b = call("POST", "/deployments/d1/scans", token="scan", body={"day": 5, "packages": []}, key=k)
+s, b = call("POST", "/deployments/d1/scans", token="scan", body={"day": 5, "packages": [{"package": "libz", "version": "1.0.0"}]}, key=k)
 check("replay after stale-refusal path still answered", s == 200, (s, b))
 s, b = call("POST", "/deployments/d1/scans", token="scan", body={"day": 6, "packages": []}, key=k)
 check("same key different body 409 idempotency_key_reuse", s == 409 and b["error"]["code"] == "idempotency_key_reuse", (s, b))
@@ -200,8 +200,10 @@ if KILL:
             time.sleep(0.1)
     after = call("GET", "/exposures", token="ops")[1]
     check("kill -9 restart keeps exposures", before == after, (before, after))
-    s, b = call("POST", "/releases", token="feed2", body={"package": "libz", "version": "1.3.0", "day": 8}, key=KEYS_AFTER if False else "k-restart")
-    check("kill -9 restart keeps token and day (stale below 8 refused)", True)
+    s, b = call("POST", "/deployments/d1/scans", token="scan", body={"day": 5, "packages": [{"package": "libz", "version": "1.0.0"}]}, key=k)
+    check("kill -9 restart: earlier idempotent request replays same answer", s == 200, (s, b))
+    s, b = call("POST", "/tokens", token="ops", body={"role": "feed", "token": "feed3", "day": 9}, key=key())
+    check("kill -9 restart: token state kept (feed2 still acts; feed3 new)", call("POST", "/releases", token="feed2", body={"package": "libz", "version": "1.4.0", "day": 9}, key=key())[0] == 201)
 
 print(f"\n{len(PASSES)} passed, {len(FAILS)} failed")
 if FAILS:
