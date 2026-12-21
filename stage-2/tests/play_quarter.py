@@ -50,11 +50,16 @@ def baseline_plan(state, day, slots):
     return out
 
 
+def policy_plan(state, day, slots):
+    # E17 policy plan = candidate (b) of section 7 rule 1, on the service state (not the stub above).
+    return planner._plan_policy(state, day, slots)
+
+
 def run(seed, baseline):
     if baseline:
-        planner.make_plan = baseline_plan
+        planner.make_plan = policy_plan
         import app.engine as eng
-        eng.planner.make_plan = baseline_plan
+        eng.planner.make_plan = policy_plan
     data = tempfile.mkdtemp()
     appmain.Handler.engine = Engine(data)
     server = appmain.Server(("127.0.0.1", 0), appmain.Handler)
