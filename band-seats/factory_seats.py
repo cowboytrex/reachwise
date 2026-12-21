@@ -1,7 +1,10 @@
 """Model-backed reachwise seats: Band room + LangGraph + a local Ollama model.
 
 Usage:
-    python factory_seats.py coordinator|architect|builder|reviewer --workspace /abs/path/band-work/result
+    python factory_seats.py coordinator|architect|builder|reviewer --workspace /abs/path/band-work/result --room ROOM_ID
+
+On start the seat leaves every Band room except ROOM_ID, so old rehearsal rooms can't
+send it work.
 
 Each seat loads its standing mandate from <workspace>/mandates/<seat>.md (written by
 scripts/prepare_run.py), talks to the other seats through the Band room with
@@ -9,6 +12,9 @@ scripts/prepare_run.py), talks to the other seats through the Band room with
 Every commit is authored as the seat, so the history shows which seat wrote what.
 
 Environment:
+    MODEL_PROVIDER   ollama (default, free, local) or anthropic (paid, needs ANTHROPIC_API_KEY).
+    ANTHROPIC_MODEL  Claude model id (default: claude-opus-5-5). Cheaper: claude-sonnet-5-5, claude-haiku-5-5.
+    ANTHROPIC_EFFORT low|medium|high|xhigh|max (default: high).
     OLLAMA_MODEL     Ollama model tag (default: gpt-oss:20b). It must support tool calls.
     OLLAMA_NUM_CTX   Context window in tokens (default: 65536).
     OLLAMA_BASE_URL  Ollama server (default: http://localhost:11434).
@@ -28,6 +34,8 @@ from langgraph.checkpoint.memory import InMemorySaver
 from band import Agent, configure_logging
 from band.adapters import LangGraphAdapter
 from band.adapters.langgraph import LangGraphAdapterConfig
+from band.client.rest import RestClient
+import yaml
 
 configure_logging(logging.WARNING)
 logging.getLogger("band.client.streaming.client").setLevel(logging.ERROR)
@@ -118,6 +126,43 @@ def make_tools(workspace: Path, seat: str) -> list:
     return [list_files, read_file, write_file, run_command, git_commit]
 
 
+def model_label() -> str:
+    if os.environ.get("MODEL_PROVIDER", "ollama") == "anthropic":
+        return "anthropic " + os.environ.get("ANTHROPIC_MODEL", "claude-opus-5-5")
+    return "ollama " + os.environ.get("OLLAMA_MODEL", "gpt-oss:20b")
+
+
+def make_llm():
+    provider = os.environ.get("MODEL_PROVIDER", "ollama")
+    if provider == "anthropic":
+        from langchain_anthropic import ChatAnthropic  # needs ANTHROPIC_API_KEY
+        return ChatAnthropic(
+            model=os.environ.get("ANTHROPIC_MODEL", "claude-opus-5-5"),
+            max_tokens=16000,
+            output_config={"effort": os.environ.get("ANTHROPIC_EFFORT", "high")},
+        )
+    if provider != "ollama":
+        raise SystemExit(f"Unknown MODEL_PROVIDER {provider!r}; use ollama or anthropic.")
+    return ChatOllama(
+        model=os.environ.get("OLLAMA_MODEL", "gpt-oss:20b"),
+        num_ctx=int(os.environ.get("OLLAMA_NUM_CTX", "65536")),
+        base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"),
+    )
+
+
+def leave_other_rooms(seat: str, room_id: str) -> None:
+    """Remove this seat from every Band room except room_id, so it only works in the submitted room."""
+    cfg = yaml.safe_load(Path("agent_config.yaml").read_text())[seat]
+    rest = RestClient(api_key=cfg["api_key"], base_url="https://app.band.ai")
+    rooms = [r.id for r in rest.agent_api_chats.list_agent_chats(page_size=100).data]
+    if room_id not in rooms:
+        raise SystemExit(f"{SEATS[seat]} is not in room {room_id}. Add it to the room first.")
+    for other in rooms:
+        if other != room_id:
+            rest.agent_api_participants.remove_agent_chat_participant(other, cfg["agent_id"])
+            print(f"{SEATS[seat]} left old room {other}")
+
+
 def make_adapter(seat: str, workspace: Path) -> LangGraphAdapter:
     mandate = (workspace / "mandates" / f"{seat}.md").read_text(encoding="utf-8")
     others = ", ".join(n for s, n in SEATS.items() if s != seat)
@@ -146,11 +191,7 @@ def make_adapter(seat: str, workspace: Path) -> LangGraphAdapter:
         "- Mention seats by their exact names: Coordinator Agent, Architect Agent, Builder Agent, Reviewer Agent.\n"
         "- Report only real facts: if a tool failed, say so and what you will try."
     )
-    llm = ChatOllama(
-        model=os.environ.get("OLLAMA_MODEL", "gpt-oss:20b"),
-        num_ctx=int(os.environ.get("OLLAMA_NUM_CTX", "65536")),
-        base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"),
-    )
+    llm = make_llm()
     return LangGraphAdapter(
         LangGraphAdapterConfig(custom_section=custom, recursion_limit=200),
         llm=llm,
@@ -159,9 +200,10 @@ def make_adapter(seat: str, workspace: Path) -> LangGraphAdapter:
     )
 
 
-async def main(seat: str, workspace: Path) -> None:
+async def main(seat: str, workspace: Path, room_id: str) -> None:
+    leave_other_rooms(seat, room_id)
     async with Agent.from_config(seat, adapter=make_adapter(seat, workspace)) as agent:
-        print(f"{SEATS[seat]} running on {os.environ.get('OLLAMA_MODEL', 'gpt-oss:20b')}, workspace {workspace}")
+        print(f"{SEATS[seat]} running on {model_label()}, room {room_id}, workspace {workspace}")
         await agent.run_forever()
 
 
@@ -169,8 +211,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("seat", choices=SEATS)
     ap.add_argument("--workspace", required=True, help="absolute path to band-work/result")
+    ap.add_argument("--room", required=True, help="Band room id of this run; the seat leaves every other room")
     args = ap.parse_args()
     ws = Path(args.workspace).resolve()
     if not (ws / "mandates" / f"{args.seat}.md").exists():
         raise SystemExit(f"No mandate at {ws}/mandates/{args.seat}.md. Run scripts/prepare_run.py first.")
-    asyncio.run(main(args.seat, ws))
+    asyncio.run(main(args.seat, ws, args.room))
