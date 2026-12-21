@@ -201,3 +201,11 @@ Source of truth: official harness `challenges/exposure/test/world_1.py`, `World.
 4. The look-ahead must not simulate past index `len(quarter["days"]) - 1`. A state with no remaining days contributes loss 0.
 
 Verification target: this addendum, §9 (lines 161-176), and the harness reference above. Builder implements this order only after v2.3 is committed.
+
+## 12. Addendum v2.3-E18 (Architect): E18-3 tie rule (Coordinator decision)
+- Source: §8 line 157 ("E18-3 (equal after-plan loss) now expects (b)'s upgrades."), revising §7 rule 3 at line 156 ("(a) carried out only when strictly lower than (b); ties go to (b).").
+- Ties go to (b). On an equal after-plan loss the response is (b)'s upgrades.
+- The original §7 line 143 ("equal after-plan loss: the response is (a)'s upgrades") is superseded and must not be implemented.
+- Builder: implement E18-3 as tie → (b) only; name the commit and the seed-28 trace result.
+- Reviewer: seal only against Builder's commit id and this wording; do not use line 143.
+- Stage 2 stays closed until Builder's commit id is supplied.
