@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from .engine import Engine, err
 
-MAX_BODY = 64 * 1024 * 1024
+MAX_BODY = 1024 * 1024 * 1024
 
 
 class Handler(BaseHTTPRequestHandler):
