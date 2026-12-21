@@ -180,3 +180,10 @@ Do not change this contract: send questions to Architect Agent; a change re-issu
 - §5.3 deferral-gap scoring is **not required**. Builder measured it worse on simulated quarters (seed 1: 39.3M with the shipped scorer vs 45.9M with §5.3) and shipped the net closed-minus-opened score with newest-version tie-break and a 2-day pre-overdue boost (commit 3f9751e). Accepted on evidence.
 - Binding for the planner stays: §5.1 hard rules, §5.4 deterministic selection by score then ids, §5.5 latency < 500 ms at max volume, A-P5 (never worse than the §14 baseline on seeded quarters).
 - Open acceptance item A-S2: full-volume cold start / export / import timings (180 days x 300 deployments of scans) still to be posted by Builder and re-checked by Reviewer.
+
+## 9. Addendum v1.2 (Architect, accepted deviations, commit follows this one)
+- Layout: the service lives in `stage-1/app/` (not `stage-1/exposure/`). Accepted; the Dockerfile and RUN.md are the only entry points.
+- D14 storage: an append-only write-ahead log `$DATA_DIR/wal.jsonl` (default `/data`) replaces `exposure.db`. Accepted under these binding conditions: (a) every accepted or refused request is written and fsynced (group commit allowed) before its response is sent; `FSYNC=0` must not be the default; (b) a torn final line from a SIGKILL is ignored on load, and a complete line is never lost; (c) the server does not listen before load completes; (d) reset, import and tokens are logged so replay reproduces them exactly.
+- Planner: the scorer in v1.1 stands (closed minus opened score, newest-version tie-break, a 2-day pre-overdue boost from commit 3f9751e). Rules 3 and 4 and the §5.4 deterministic ordering are still binding. The A-P5 check against the §14 baseline on seeded quarters still applies.
+- Still open: A-S2 (full-volume cold start, export and import timings) and K-1/K-2 (SIGKILL during load and restart) evidence from Builder, re-checked by Reviewer.
+- `review/stage-1/` is the Reviewer's workspace; it is not part of `stage-1/` and is not Builder's to edit.
