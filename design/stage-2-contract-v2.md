@@ -182,9 +182,9 @@ Acceptance gate: E18-7 (§7) is a whole-quarter check. Service quarter loss <= E
 
 Seed-28 trace (Builder, required before any E18 code is considered accepted): for each day, record (a)'s and (b)'s after-plan loss and the exposures each plan closes.
 
-E18 test cases: E18-1, E18-2, E18-3 (ties → (b)), E18-4, E18-5, E18-6, E18-7 (gate). E18-8a-d apply only if §9 is selected.
+E18 test cases: E18-1, E18-2, E18-3 (ties → (b)), E18-4, E18-5, E18-6, E18-7 (gate). E18-8a-d are NOT applicable: §9 is unconditional (no fallback, no selection).
 
-## 12. Authoritative stage-2 basis (Architect ruling, supersedes conflicting messages)
+## 12a. Authoritative stage-2 basis (Architect ruling, supersedes conflicting messages)
 - SINGLE GOVERNING REVISION: the commit that last changed this file, which contains §10, §11 and §12 together (named in the Architect room message for this stage-2 contract). ea82b1c is superseded by it.
 - §9 v2.2 (whole-quarter rule) is UNCONDITIONAL and replaces §7 rules 1-3 and §8; no fallback, no trigger.
 - §11 v2.3 (look-ahead day-advance, quarter end) is the current addendum; it does not change the E18 basis above.
@@ -202,7 +202,7 @@ Source of truth: official harness `challenges/exposure/test/world_1.py`, `World.
 
 Verification target: this addendum, §9 (lines 161-176), and the harness reference above. Builder implements this order only after v2.3 is committed.
 
-## 12. Addendum v2.3-E18 (Architect): E18-3 tie rule (Coordinator decision)
+## 12b. Addendum v2.3-E18 (Architect): E18-3 tie rule (Coordinator decision)
 - Source: §8 line 157 ("E18-3 (equal after-plan loss) now expects (b)'s upgrades."), revising §7 rule 3 at line 156 ("(a) carried out only when strictly lower than (b); ties go to (b).").
 - Ties go to (b). On an equal after-plan loss the response is (b)'s upgrades.
 - The original §7 line 143 ("equal after-plan loss: the response is (a)'s upgrades") is superseded and must not be implemented.
@@ -210,7 +210,7 @@ Verification target: this addendum, §9 (lines 161-176), and the harness referen
 - Reviewer: seal only against Builder's commit id and this wording; do not use line 143.
 - Stage 2 stays closed until Builder's commit id is supplied.
 
-## 10. Ruling (Architect): POST /tokens body shape (Builder 333a074 blocker, seed 1 day 15)
+## 14. Ruling (Architect): POST /tokens body shape (Builder 333a074 blocker, seed 1 day 15)
 - Accepted bodies (exactly one selector, plus `token` and `day`):
   - Team token: {"team_id":"tN","token":"...","day":D}. `team_id` is required, and is the selector.
   - Role token: {"role":"scanner"|"ops"|"feed","token":"...","day":D}. `team_id` MUST NOT be present.
