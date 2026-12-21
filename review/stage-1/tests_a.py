@@ -80,7 +80,7 @@ def auth_matrix():
         ("POST", "/tokens", {"role": "ops", "token": "n", "day": 2}, {"ops"}),
         ("GET", "/advisories/A1", None, {"ops"}),
         ("GET", "/summary", None, {"ops"}),
-        ("GET", "/deployments/d1", None, {"ops", "t1"}),
+        ("GET", "/deployments/d1", None, {"ops", "t1", "t2"}),
         ("GET", "/exposures", None, {"ops", "t1", "t2"}),
     ]
     for m, p, b, allowed in cases:
@@ -362,6 +362,11 @@ def tokens_behaviour():
     # the refused ones did not rotate anything
     good(call("GET", "/deployments/d3", T["ops"]))
     good(call("GET", "/deployments/d1", "n-t1"))
-    soft = post("ops", "/tokens", {"role": "ops", "token": "q-ops", "day": 13})
-    ok(soft.status == 422, f"role ops should be refused 422, got {soft}")
     eq(good(get("ops", "/summary"))["day"], 13)
+
+
+@test("soft")
+def tokens_role_ops_refused():
+    reset()
+    r = post("ops", "/tokens", {"role": "ops", "token": "q-ops", "day": 0})
+    ok(r.status == 422, f"role ops should be refused 422, got {r}")

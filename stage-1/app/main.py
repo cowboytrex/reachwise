@@ -1,4 +1,5 @@
 """HTTP front end (standard library only)."""
+import gc
 import json
 import os
 import socket
@@ -63,6 +64,15 @@ class Server(ThreadingHTTPServer):
         self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
 
 
+def tune_gc():
+    """The state is millions of long-lived objects: a full collection pauses every request for
+    about a second. Move what is loaded out of the collector and make full passes very rare
+    (the code builds no reference cycles that matter)."""
+    gc.collect()
+    gc.freeze()
+    gc.set_threshold(100000, 50, 100000)
+
+
 def main():
     port = int(os.environ.get("PORT", "8080"))
     data_dir = os.environ.get("DATA_DIR", "/data")
@@ -72,6 +82,7 @@ def main():
         data_dir = os.path.join(os.getcwd(), "data")
         engine = Engine(data_dir, fsync=os.environ.get("FSYNC", "1") != "0")
     Handler.engine = engine
+    tune_gc()
     server = Server(("0.0.0.0", port), Handler)
     print("exposure listening on %d, data in %s" % (port, data_dir), file=sys.stderr, flush=True)
     server.serve_forever()
