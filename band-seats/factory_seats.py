@@ -13,7 +13,7 @@ Every commit is authored as the seat, so the history shows which seat wrote what
 
 Environment:
     MODEL_PROVIDER   ollama (default, free, local) or anthropic (paid, needs ANTHROPIC_API_KEY).
-    ANTHROPIC_MODEL  Claude model id (default: claude-opus-5-5). Cheaper: claude-sonnet-5-5, claude-haiku-5-5.
+    ANTHROPIC_MODEL  Claude model id (default: claude-sonnet-5-5). Stronger: claude-opus-5-5; cheaper: claude-haiku-5-5.
     ANTHROPIC_EFFORT low|medium|high|xhigh|max (default: high).
     OLLAMA_MODEL     Ollama model tag (default: gpt-oss:20b). It must support tool calls.
     OLLAMA_NUM_CTX   Context window in tokens (default: 65536).
@@ -128,7 +128,7 @@ def make_tools(workspace: Path, seat: str) -> list:
 
 def model_label() -> str:
     if os.environ.get("MODEL_PROVIDER", "ollama") == "anthropic":
-        return "anthropic " + os.environ.get("ANTHROPIC_MODEL", "claude-opus-5-5")
+        return "anthropic " + os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
     return "ollama " + os.environ.get("OLLAMA_MODEL", "gpt-oss:20b")
 
 
@@ -137,7 +137,7 @@ def make_llm():
     if provider == "anthropic":
         from langchain_anthropic import ChatAnthropic  # needs ANTHROPIC_API_KEY
         return ChatAnthropic(
-            model=os.environ.get("ANTHROPIC_MODEL", "claude-opus-5-5"),
+            model=os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
             max_tokens=16000,
             output_config={"effort": os.environ.get("ANTHROPIC_EFFORT", "high")},
         )
