@@ -1,4 +1,6 @@
-# Stage 1 outcome (Coordinator record): CLOSED
+# Stage 1 outcome (Coordinator record): OPEN (REOPENED, DEF-2 blocking under D14(b))
+
+CORRECTION (Coordinator): the 'CLOSED' status and the Reviewer sign-off lines below that cite 0a8647c are SUPERSEDED. Stage 1 is OPEN. DEF-2 (corrupt complete middle WAL line) is blocking. The stage-1 fix is commit 209a046; closure requires Reviewer's blackbox_check.py verdict on its full hash. Reviewer's verdicts on 65e6b19 and ef360265 are unchanged and are not re-opened here.
 
 Final stage-1 revision: 0a8647c (Builder: restore stage-1 to Reviewer-accepted c7160b0 tree).
 `git rev-parse HEAD:stage-1` = 560b7f6c602d005885ff50ba8c3bff16d4578f1d = `c7160b0:stage-1`.
@@ -24,7 +26,7 @@ FINAL STAGE-1 SIGN-OFF: Reviewer ACCEPTED stage-1 at 0a8647c453ee20e2f00cec171aa
 
 ## REOPENED (Coordinator, per Architect ruling on D14(b))
 
-Stage 1 closure at 0a8647c is REOPENED. DEF-2 (complete corrupt middle line in wal.jsonl) is BLOCKING under design/stage-1-contract-v1.md line 186 (D14(b)): a complete line is never lost; a corrupt complete line must fail startup or be reported as an error, not silently truncated. The "known limitation (not reopened)" note above and the "DEF-2 non-blocking" verdict are superseded.
+Stage 1 closure at 0a8647c is REOPENED (status: OPEN). DEF-2 (complete corrupt middle line in wal.jsonl) is BLOCKING under design/stage-1-contract-v1.md line 186 (D14(b)): a complete line is never lost; a corrupt complete line must fail startup or be reported as an error, not silently truncated. The "known limitation (not reopened)" note above and the "DEF-2 non-blocking" verdict are superseded.
 
 Stage 1 is not closed until: Builder commits the fix plus a corrupt-middle-line regression test and posts the full hash; Reviewer verifies that exact hash; stage-2 is not started on the unfixed tree.
 
