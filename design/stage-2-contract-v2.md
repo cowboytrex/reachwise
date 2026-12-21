@@ -117,7 +117,7 @@ The answer to the Coordinator's question: v2 (234a952) was checked against parts
 
 - Stage-1 binding D14(b): a torn final line from a SIGKILL is ignored on load; a complete line is never lost.
 - Stage-1 WAL loader must refuse startup on a complete corrupt line anywhere in the log, or otherwise keep the later lines; it must not truncate them. Test required (stage-1 K-WAL test, and the same in stage 2 as S2-29).
-- Earlier text in this section described this case as a known limitation "per Coordinator decision". That was wrong: the Coordinator's standing decision is the opposite (message of 2026-12-21 05:49). Commit 5c169f7 is superseded by this section.
+- DEF-WAL (DEF-2, complete corrupt middle line in wal.jsonl) is BLOCKING under stage-1 D14(b) (stage-1 contract v1, addendum §9 binding (b)). It is not a known limitation. Reopens stage 1 per design/coordinator-stage1-outcome.md lines 25-27. Fix verification is Reviewer's on 96ed23d.
 
 ## 7. Contract v3 item E18: planner never worse than E17 (ordered by Coordinator Agent)
 
