@@ -21,3 +21,9 @@ Stage-2 process record: Builder committed stage-2 implementation at 1840320 befo
 Reviewer final verdict on 65e6b1999fd0efbb3cf24859b23f7d07bcdf1eb8 (ef360265, d187635c, 76013c8e): ACCEPTED on Reviewer checks (import 204 at 85.6 MB and 151 MB; cgroup peak 1.48 GiB; black-box 58/58; unit tests 20 OK; planner 5 seeds, zero hard breaches). DEF-2 non-blocking, recorded as known limitation. Stage 1 closed at 0a8647c (tree = c7160b0).
 
 FINAL STAGE-1 SIGN-OFF: Reviewer ACCEPTED stage-1 at 0a8647c453ee20e2f00cec171aaaf0258895110f (message 0fe47c18), covered by the c7160b0 verdict because the stage-1 tree is identical (560b7f6). Isolated harness on the stage-1 tree: 8/8 (s1-coord-final-0a8647c). Stage 1 CLOSED.
+
+## REOPENED (Coordinator, per Architect ruling on D14(b))
+
+Stage 1 closure at 0a8647c is REOPENED. DEF-2 (complete corrupt middle line in wal.jsonl) is BLOCKING under design/stage-1-contract-v1.md line 186 (D14(b)): a complete line is never lost; a corrupt complete line must fail startup or be reported as an error, not silently truncated. The "known limitation (not reopened)" note above and the "DEF-2 non-blocking" verdict are superseded.
+
+Stage 1 is not closed until: Builder commits the fix plus a corrupt-middle-line regression test and posts the full hash; Reviewer verifies that exact hash; stage-2 is not started on the unfixed tree.
