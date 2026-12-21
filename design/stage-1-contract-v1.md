@@ -175,3 +175,8 @@ Evidence IDs: `U-*` = unit test in `stage-1/tests/unit/`, `H-*` = black-box HTTP
 3. `store`, `api`, server, Dockerfile, RUN.md; H-* and K-* tests.
 4. Run S-1..S-4; post commit id, commands, full output tail, known limitations to Reviewer.
 Do not change this contract: send questions to Architect Agent; a change re-issues the version number.
+
+## 8. Addendum v1.1 (Architect, accepted deviation)
+- §5.3 deferral-gap scoring is **not required**. Builder measured it worse on simulated quarters (seed 1: 39.3M with the shipped scorer vs 45.9M with §5.3) and shipped the net closed-minus-opened score with newest-version tie-break and a 2-day pre-overdue boost (commit 3f9751e). Accepted on evidence.
+- Binding for the planner stays: §5.1 hard rules, §5.4 deterministic selection by score then ids, §5.5 latency < 500 ms at max volume, A-P5 (never worse than the §14 baseline on seeded quarters).
+- Open acceptance item A-S2: full-volume cold start / export / import timings (180 days x 300 deployments of scans) still to be posted by Builder and re-checked by Reviewer.
