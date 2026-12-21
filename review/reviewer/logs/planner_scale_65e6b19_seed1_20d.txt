@@ -1,0 +1,21 @@
+day  0 slots 35 service 1 upgrades loss 0 policy 1 upgrades loss 0
+day  1 slots 759 service 4 upgrades loss 256 policy 4 upgrades loss 256
+day  2 slots 905 service 4 upgrades loss 256 policy 4 upgrades loss 256
+day  3 slots 455 service 3 upgrades loss 200 policy 3 upgrades loss 200
+day  4 slots 469 service 5 upgrades loss 1270 policy 5 upgrades loss 1270
+day  5 slots 925 service 4 upgrades loss 3515 policy 4 upgrades loss 3515
+day  6 slots 207 service 4 upgrades loss 9405 policy 4 upgrades loss 9405
+day  7 slots 305 service 7 upgrades loss 3122 policy 7 upgrades loss 3122
+day  8 slots 972 service 10 upgrades loss 2763 policy 10 upgrades loss 2763
+day  9 slots 84 service 10 upgrades loss 2750 policy 10 upgrades loss 2750
+day 10 slots 484 service 6 upgrades loss 8784 policy 6 upgrades loss 8784
+day 11 slots 270 service 8 upgrades loss 6002 policy 8 upgrades loss 6138
+day 12 slots 688 service 9 upgrades loss 8663 policy 9 upgrades loss 8748
+day 13 slots 456 service 5 upgrades loss 4143 policy 5 upgrades loss 4177
+day 14 slots 277 service 12 upgrades loss 7465 policy 12 upgrades loss 7618
+day 15 slots 32 service 23 upgrades loss 4013 policy 23 upgrades loss 4064
+day 16 slots 915 service 18 upgrades loss 18209 policy 18 upgrades loss 18209
+day 17 slots 901 service 16 upgrades loss 10008 policy 16 upgrades loss 10008
+day 18 slots 323 service 19 upgrades loss 10632 policy 19 upgrades loss 10649
+day 19 slots 238 service 24 upgrades loss 8488 policy 24 upgrades loss 8675
+seed 1 days 20: 0 failures
