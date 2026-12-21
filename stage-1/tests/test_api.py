@@ -42,14 +42,16 @@ class Server:
 
     def start(self):
         env = dict(os.environ, PORT=str(self.port), DATA_DIR=self.dir)
+        self.stderr_path = os.path.join(self.dir, "stderr.log")
         self.proc = subprocess.Popen([sys.executable, "-m", "app.main"], cwd=ROOT, env=env,
-                                     stderr=subprocess.DEVNULL)
+                                     stderr=open(self.stderr_path, "wb"))
         for _ in range(200):
             try:
                 if self.call("GET", "/health")[0] == 200:
                     return
             except OSError:
                 time.sleep(0.05)
+        self.proc.poll()
         raise RuntimeError("server did not start")
 
     def kill9(self):
@@ -529,13 +531,22 @@ class Durability(Base):
             f.write(b"\n".join(lines))
         size_mid = os.path.getsize(path)
         self.assertGreater(size_mid, size_before)
+        with open(path, "rb") as f:
+            bytes_mid = f.read()
         self.s.proc = None
         try:
             self.s.start()
             started = True
-        except RuntimeError:
+        except RuntimeError as e:
             started = False
+        # the process must exit non-zero and name the corrupt line on stderr
+        rc = self.s.proc.wait(timeout=5)
+        self.assertNotEqual(rc, 0)
+        with open(self.s.stderr_path, "rb") as f:
+            self.assertIn(b"line 2", f.read())
         self.assertFalse(started)
+        with open(path, "rb") as f:
+            self.assertEqual(f.read(), bytes_mid)
         self.assertEqual(os.path.getsize(path), size_mid)
 
     def test_export_import_round_trip(self):

@@ -192,7 +192,9 @@ class Engine:
         good = 0
         state = None
         pos = 0
+        lineno = 0
         while pos < len(data):
+            lineno += 1
             nl = data.find(b"\n", pos)
             if nl < 0:
                 break               # torn final line: its response was never sent
@@ -207,7 +209,7 @@ class Engine:
                 # Rule: a complete (newline-terminated) corrupt line makes startup refuse and
                 # leaves the WAL file unchanged (the truncate below only runs after a full,
                 # successful read). Only a torn final line (no trailing newline) is dropped.
-                raise RuntimeError(f"corrupt WAL record at byte {pos}: {e}")
+                raise RuntimeError(f"corrupt WAL record at line {lineno} (byte {pos}): {e}")
             pos = nl + 1
             good = pos
         if good != len(data):
