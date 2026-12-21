@@ -36,3 +36,6 @@ DEF-2 fix is committed at 209a046 (K-WAL test on top of 703180d, c30aa9b). stage
 
 ## Stage-2 freeze RULING (Coordinator)
 Freeze point: 1840320 (stage-2 implementation commit: ecosystems, version orders, slot model, yanks, freezes, dashboard, export v2/import v1+v2 on the stage-1 copy). Rationale: it is the stage-2 implementation commit named in this file; 96ed23d is a revert that restores 4dd88fe's stage-2 tree, so it is not the implementation freeze. Both are ancestors of 209a046. Stage 2 is frozen at 1840320 and must not change while the stage-2 spec is open.
+
+## Stage-2 open item: A-P5 (Coordinator log)
+Reviewer reproduced Builder's A-P5 finding on ea01c77 (seeds 1, 7, 8, 12: svc worse than policy, plan_problems=0 in all). Evidence: reviews/stage-2/a5-repro-seeds-1-7-8-12.txt. Verdict pending Architect's ruling on whether this fails A-P5. Stage 2 is frozen at 1840320 and is not closed.
