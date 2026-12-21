@@ -156,15 +156,21 @@ def v_plan(b):
 
 
 def v_token(b):
-    need_object(b, ("token", "day"), ("role", "team_id"))
+    # c6190a7 design/stage-1-token-schema.md: team_id required; exactly one of
+    # role=="team", feed==true, scanner==true.
+    need_object(b, ("token", "day", "team_id"), ("role", "feed", "scanner"))
     need_token(b["token"])
     day_of(b)
-    if ("role" in b) == ("team_id" in b):
-        raise invalid("name exactly one of role or team_id")
-    if "role" in b and b["role"] not in ("feed", "scanner"):
-        raise invalid("role must be feed or scanner")
-    if "team_id" in b:
-        need_id(b["team_id"], "team_id")
+    need_id(b["team_id"], "team_id")
+    sel = [k for k in ("role", "feed", "scanner") if k in b]
+    if len(sel) != 1:
+        raise invalid("name exactly one of role, feed or scanner")
+    if "role" in b and b["role"] != "team":
+        raise invalid("role must be team")
+    if "feed" in b and b["feed"] is not True:
+        raise invalid("feed must be true")
+    if "scanner" in b and b["scanner"] is not True:
+        raise invalid("scanner must be true")
 
 
 VALIDATORS = {"release": v_release, "advisory": v_advisory, "exploited": v_exploited,
@@ -460,13 +466,12 @@ class Engine:
         if route == "change":
             return 200, {"deployment": st.apply_change(ident, b).json()}
         if route == "token":
-            if "team_id" in b and b["team_id"] not in st.team_ids:
+            if b["team_id"] not in st.team_ids:
                 raise ApiError(404, "not_found", "unknown team")
             if b["token"] in st.ever:
                 raise ApiError(409, "token_taken", "token is or was held")
             st.apply_token(b)
-            who = {"role": b["role"]} if "role" in b else {"team_id": b["team_id"]}
-            return 200, {"token": {**who, "day": b["day"]}}
+            return 200, {"token": {"team_id": b["team_id"], "day": b["day"]}}
         if route == "plan":
             if b["day"] in st.plans:
                 raise ApiError(409, "already_planned", "a plan exists for that day")
