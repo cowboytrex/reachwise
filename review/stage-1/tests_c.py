@@ -422,6 +422,7 @@ def sim(seed, days=25, ndeps=6):
         compare(m, rnd)
         slots = rnd.choice([0, 1, 2, 3, 5, 10])
         p = good(plan(day, slots), 201)["plan"]
+        m.plan(day)
         eq((p["day"], p["slots"]), (day, slots))
         bad = m.problems(p["upgrades"], day, slots)
         ok(not bad, f"seed {seed} day {day}: {bad[:3]}")

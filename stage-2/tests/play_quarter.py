@@ -22,26 +22,27 @@ from app.engine import Engine  # noqa: E402
 from app import versions  # noqa: E402
 
 
-def parse_version(text):
-    return versions.parse("plain", text)
-
-
 def baseline_plan(state, day, slots):
-    wd, rows = day % 7, []
+    """Spec section 14 starting policy on the current state/versions API: in-window
+    exposures, heaviest weight first; for each, the lowest newer released version (not yanked,
+    per state.targets_after) outside the advisory's ranges (per state.cover); first per
+    (deployment, package), stopping at `slots` upgrades."""
+    wd = day % 7
+    rows = []
     for dep_id in state.dep_order:
         dep = state.deps[dep_id]
         if wd not in dep.windows:
             continue
         for aid, e in state.exposures[dep_id].items():
-            vt = parse_version(e["version"])
-            adv = state.advisories[aid][0]
-            outs = [vs for t, vs in state.rel_sorted[e["package"]]
-                    if t > vt and aid not in state.cover(e["package"], vs)]
+            eco, pkg = e["ecosystem"], e["package"]
+            run = versions.make(eco, e["version"])
+            outs = [r for r in state.targets_after(eco, pkg, run)
+                    if aid not in state.cover(eco, pkg, r.text)]
             if outs:
-                rows.append((-state.weight(dep, aid, e, day), dep_id, aid, e["package"], outs[0]))
-    rows.sort()
+                rows.append((-state.weight(dep, aid, e, day), dep_id, aid, pkg, eco, outs[0].text))
+    rows.sort(key=lambda r: r[:4])
     taken, out = set(), []
-    for _, d, a, p, v in rows:
+    for _, d, a, p, eco, v in rows:
         if len(out) >= slots:
             break
         if (d, p) not in taken:
@@ -50,11 +51,16 @@ def baseline_plan(state, day, slots):
     return out
 
 
+def policy_plan(state, day, slots):
+    # E17 policy plan = candidate (b) of section 7 rule 1, on the service state (not the stub above).
+    return planner._plan_policy(state, day, slots)
+
+
 def run(seed, baseline):
     if baseline:
-        planner.make_plan = baseline_plan
+        planner.make_plan = policy_plan
         import app.engine as eng
-        eng.planner.make_plan = baseline_plan
+        eng.planner.make_plan = policy_plan
     data = tempfile.mkdtemp()
     appmain.Handler.engine = Engine(data)
     server = appmain.Server(("127.0.0.1", 0), appmain.Handler)

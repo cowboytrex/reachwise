@@ -1,4 +1,3 @@
-import os
 """Patch planner (stage-1 spec section 10, rules 3 and 4 of section 1, stage-2 slot model).
 
 Each (deployment, package) pair is an independent item. For every pair whose deployment has the
@@ -167,24 +166,17 @@ def _after_loss(state, day, upgrades):
 
 
 def make_plan(state, day, slots):
-    """E18 (v2.1): choose between the planner's own plan (a) and the E17 policy plan (b). Both
-    are validated against rules 3 and 4. (a) is carried out only when its after-plan loss is
-    strictly lower than (b)'s; ties go to (b). A candidate that fails validation is never chosen."""
-    own = _plan_own(state, day, slots)
-    pol = _plan_policy(state, day, slots)
+    """E18: choose between the planner's own plan (a) and the E17 policy plan (b). Both are
+    validated against rules 3 and 4; the one with the lower after-plan loss wins, ties going
+    to (b) (v2.1, §10). A candidate that fails validation is never chosen."""
+    # (b) is considered first: a later candidate must be strictly lower to replace it, so
+    # ties keep (b) (v2.1, §10).
+    cands = [_plan_policy(state, day, slots), _plan_own(state, day, slots)]
     best = None
-    diag = []
-    # (b) is the baseline and is tried first; (a) replaces it only on a strictly lower loss.
-    for name, plan in (("b", pol), ("a", own)):
+    for plan in cands:
         if not _valid(state, day, slots, plan):
-            diag.append((name, "invalid", None))
             continue
         loss = _after_loss(state, day, plan)
-        diag.append((name, loss, plan))
         if best is None or loss < best[0]:
             best = (loss, plan)
-    if os.environ.get("E18_TRACE"):
-        import sys as _s
-        _s.stderr.write("E18 day %s %s\n" % (day, "; ".join(
-            "%s loss=%s upgrades=%s" % (n, l, [(u["deployment_id"], u["package"], u["version"]) for u in (p or [])]) for n, l, p in diag)))
     return best[1] if best is not None else []

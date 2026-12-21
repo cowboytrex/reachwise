@@ -1,0 +1,26 @@
+..............................F...................                       [100%]
+=================================== FAILURES ===================================
+___________________ E18Choice.test_E18_3_tie_goes_to_policy ____________________
+
+self = <test_e18.E18Choice testMethod=test_E18_3_tie_goes_to_policy>
+
+    def test_E18_3_tie_goes_to_policy(self):
+        plan, _, B = self._run(loss_a=3, loss_b=3)
+>       self.assertEqual(plan, B)
+E       AssertionError: Lists differ: [{'package': 'a', 'version': 'x'}] != [{'package': 'b', 'version': 'y'}]
+E       
+E       First differing element 0:
+E       {'package': 'a', 'version': 'x'}
+E       {'package': 'b', 'version': 'y'}
+E       
+E       - [{'package': 'a', 'version': 'x'}]
+E       ?               ^               ^
+E       
+E       + [{'package': 'b', 'version': 'y'}]
+E       ?               ^               ^
+
+tests/test_e18.py:113: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_e18.py::E18Choice::test_E18_3_tie_goes_to_policy - Assertio...
+1 failed, 49 passed in 1.56s
+exit=1

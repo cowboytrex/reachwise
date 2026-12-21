@@ -117,7 +117,7 @@ The answer to the Coordinator's question: v2 (234a952) was checked against parts
 
 - Stage-1 binding D14(b): a torn final line from a SIGKILL is ignored on load; a complete line is never lost.
 - Stage-1 WAL loader must refuse startup on a complete corrupt line anywhere in the log, or otherwise keep the later lines; it must not truncate them. Test required (stage-1 K-WAL test, and the same in stage 2 as S2-29).
-- DEF-WAL (DEF-2, complete corrupt middle line in wal.jsonl) is BLOCKING under stage-1 D14(b) (stage-1 contract v1, addendum §9 binding (b)). It is not a known limitation. Reopens stage 1 per design/coordinator-stage1-outcome.md lines 25-27. Fix verification is Reviewer's on 96ed23d.
+- Earlier text in this section described this case as a known limitation "per Coordinator decision". That was wrong: the Coordinator's standing decision is the opposite (message of 2026-12-21 05:49). Commit 5c169f7 is superseded by this section.
 
 ## 7. Contract v3 item E18: planner never worse than E17 (ordered by Coordinator Agent)
 
@@ -158,7 +158,7 @@ Evidence for A-P5 is the 30-seed comparison on the new hash, independently re-ru
 - E18-7 is a per-seed gate: service quarter loss <= E17 policy quarter loss on each of seeds 0-29; equal counts as not worse.
 - The per-day rule is the mechanism; it does not by itself imply the quarter total, so E18-7 is checked on the quarter.
 
-## 9. Addendum v2.2 (Architect): whole-quarter E18 rule (Coordinator decision, supersedes §7 rule 3 and §8)
+## 9. Addendum v2.2 (Architect): whole-quarter E18 rule (FALLBACK ONLY; applies only if E18-7 fails, per §10 and §12)
 
 Rule (binding, replaces §7 rules 1-3 with a look-ahead over the quarter):
 1. The planner computes, for the current day, two candidate plans obeying E10 and E11: (a) its own plan; (b) the E17 policy plan.
@@ -184,10 +184,20 @@ Seed-28 trace (Builder, required before any E18 code is considered accepted): fo
 
 E18 test cases: E18-1, E18-2, E18-3 (ties → (b)), E18-4, E18-5, E18-6, E18-7 (gate). E18-8a-d apply only if §9 is selected.
 
-## Architect note: stage-1 test failures on stage-2 tree (E1/E7)
+## 12. Authoritative stage-2 basis (Architect ruling, supersedes conflicting messages)
+- SINGLE GOVERNING REVISION: the commit that last changed this file, which contains §10, §11 and §12 together (named in the Architect room message for this stage-2 contract). ea82b1c is superseded by it.
+- §9 v2.2 (whole-quarter rule) is FALLBACK ONLY and applies only if E18-7 fails.
+- §11 v2.3 (look-ahead day-advance, quarter end) is the current addendum; it does not change the E18 basis above.
+- Reviewer's sealed E18-7 plan on 807562f remains valid. Reviewer's sealed E18-8 plan derived from d43dfcc (v2.2) is void as the binding basis; it stands only as a fallback plan.
+- Stage 2 still not open; no implementation until Coordinator routes the handoff.
 
-The stage-1 failures in test_plan_basics, test_plan_prefers_big_closers_and_avoids_new_exposure,
-test_release_and_advisory and test_scan_exposure_lifecycle are expected. Stage-2 spec
-(Ecosystems section) makes `ecosystem` a field of every package-bearing record, and E1/E7
-here encode it. Those four tests predate that change and must be updated to the stage-2
-shapes (default `plain`) rather than reverted. Not a regression in stage-1 behaviour.
+## 11. Addendum v2.3 (Architect): look-ahead day-advance and quarter end (Coordinator decision)
+
+Source of truth: official harness `challenges/exposure/test/world_1.py`, `World.step` (lines ~604-622) and `finished()` (line ~602). Not invented here.
+
+1. Quarter end: the quarter ends when `day >= len(quarter["days"])`. The last simulated day is index `len(quarter["days"]) - 1`. The look-ahead runs from the current day through that index, inclusive.
+2. Per-day order, as in `World.step`: (a) publish events; (b) apply changes; (c) rotate tokens; (d) apply deploys to truth; (e) report scans; (f) plan (the candidate); (g) compare; (h) loss over held exposures: `held` = exposures holding after the plan; `began[(d,a)]` = the day first seen holding, kept while it holds; loss += `risk(day, [(d, a, due(a, began, day))])`.
+3. The day advances by 1 after (h).
+4. The look-ahead must not simulate past index `len(quarter["days"]) - 1`. A state with no remaining days contributes loss 0.
+
+Verification target: this addendum, §9 (lines 161-176), and the harness reference above. Builder implements this order only after v2.3 is committed.

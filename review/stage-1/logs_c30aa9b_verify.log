@@ -1,0 +1,68 @@
+PASS  health_and_reset_basics (0.0s)
+PASS  reset_invalid_changes_nothing (0.0s)
+PASS  error_shape_and_malformed_bodies (0.0s)
+PASS  auth_matrix (0.1s)
+PASS  team_isolation (0.0s)
+PASS  order_of_checks (0.0s)
+PASS  stale_time_rules (0.0s)
+PASS  stale_time_plan_vs_already_planned (0.0s)
+PASS  version_grammar (0.1s)
+PASS  name_id_grammar (0.1s)
+PASS  body_validation_days_and_types (0.1s)
+PASS  release_behaviour (0.0s)
+PASS  advisory_validation_and_shape (0.0s)
+PASS  exploited_behaviour (0.0s)
+PASS  tokens_behaviour (0.1s)
+PASS  tokens_role_ops_refused (0.0s)
+PASS  scan_behaviour (0.0s)
+PASS  exposure_open_close_reopen (0.0s)
+PASS  exposure_open_by_publication (0.0s)
+PASS  exposure_fix_by_buckets (0.0s)
+PASS  range_semantics (0.0s)
+PASS  exposure_ordering_and_pagination (0.1s)
+PASS  exposure_overdue_and_exploited (0.0s)
+PASS  change_behaviour (0.0s)
+PASS  summary_weights (0.0s)
+PASS  plan_validation_and_rules (0.0s)
+PASS  plan_rank_with_slots (0.0s)
+PASS  plan_quality_beats_policy (0.0s)
+PASS  idem_replay_and_reuse (0.0s)
+PASS  idem_key_format_and_scope (0.0s)
+PASS  conc_distinct_releases (0.1s)
+PASS  conc_same_resource_exactly_once (0.1s)
+PASS  conc_same_idempotency_key (0.0s)
+PASS  conc_scan_atomic_and_consistent (0.0s)
+PASS  conc_stale_race (0.0s)
+PASS  conc_reads_during_writes_fast (0.1s)
+      reset 0.00s
+      open exposures 12687
+      max read 78ms
+      plan 1000 upgrades in 36ms
+      after-plan loss service 1787765 vs policy 1924110
+      export 0.28s
+      import 0.91s
+PASS  scale_full_volume (5.6s)
+PASS  export_import_roundtrip (0.1s)
+PASS  export_import_junk_is_422_and_harmless (0.1s)
+PASS  export_is_stable_after_import (0.0s)
+PASS  export_import_empty_state (0.0s)
+rv1
+rv1
+rv1
+rv1
+PASS  durability_kill9 (1.1s)
+rv1
+rv1
+      acked before kill: 929
+PASS  durability_inflight_acked (3.5s)
+PASS  oracle_random_seed_1 (0.8s)
+PASS  oracle_random_seed_2 (0.9s)
+FAIL  oracle_random_seed_3: AssertionError: exposures vs oracle expected [{'deployment_id': 'd0', 'advisory_id': 'A2', 'package': 'pd', 'version': '2.0.0', 'opened_day': 12, 'fix_by': 19, 'exploited': True, 'overdue': False}, {'deployment_id': 'd0', 'advisory_id': 'A3', 'package': 'pd', 'version': '2.0.0', 'opened_day': 12, 'fix_by': 102, 'exploited': True, 'overdue': False}, {'deployment_id': 'd0', 'advisory_id': 'A4', 'package': 'pd', 'version': '2.0.0', 'opened_day': 12, 'fix_by': 192, 'exploited': False, 'overdue': False}, {'deployment_id': 'd2', 'advisory_id': 'A2', 'package': 'pd', 'version': '2.0.1', 'opened_day': 5, 'fix_by': 12, 'exploited': True, 'overdue': True}, {'deployment_id': 'd2', 'advisory_id': 'A3', 'package': 'pd', 'version': '2.0.1', 'opened_day': 12, 'fix_by': 102, 'exploited': True, 'overdue': False}, {'deployment_id': 'd2', 'advisory_id': 'A4', 'package': 'pd', 'version': '2.0.1', 'opened_day': 11, 'fix_by': 191, 'exploited': False, 'overdue': False}, {'deployment_id': 'd3', 'advisory_id': 'A2', 'package': 'pd', 'version': '2.0.0', 'opened_day': 6, 'fix_by': 13, 'exploited': True, 'overdue': False}, {'deployment_id': 'd3', 'advisory_id': 'A3', 'package': 'pd', 'version': '2.0.0', 'opened_day': 6, 'fix_by': 96, 'exploited': True, 'overdue': False}, {'deployment_id': 'd3', 'advisory_id': 'A4', 'package': 'pd', 'version': '2.0.0', 'opened_day': 11, 'fix_by': 191, 'exploited': False, 'overdue': False}, {'deployment_id': 'd3', 'advisory_id': 'A6', 'package': 'pc', 'version': '2.0.1', 'opened_day': 13, 'fix_by': 43, 'exploited': False, 'overdue': False}, {'deployment_id': 'd4', 'advisory_id': 'A2', 'package': 'pd', 'version': '1.2.0', 'opened_day': 6, 'fix_by': 13, 'exploited': True, 'overdue': False}, {'deployment_id': 'd4', 'advisory_id': 'A4', 'package': 'pd', 'version': '1.2.0', 'opened_day': 11, 'fix_by': 191, 'exploited': False, 'overdue': False}, {'deployment_id': 'd4', 'advisory_id': 'A5', 'package': 'pd', 'version': '1.2.0', 'opened_day': 12, 'fix_by': 192, 'exploited': True, 'overdue': False}, {'deployment_id': 'd5', 'advisory_id': 'A2', 'package': 'pd', 'version': '1.2.0', 'opened_day': 9, 'fix_by': 16, 'exploited': True, 'overdue': False}, {'deployment_id': 'd5', 'advisory_id': 'A4', 'package': 'pd', 'version': '1.2.0', 'opened_day': 11, 'fix_by': 191, 'exploited': False, 'overdue': False}, {'deployment_id': 'd5', 'advisory_id': 'A5', 'package': 'pd', 'version': '1.2.0', 'opened_day': 12, 'fix_by': 192, 'exploited': True, 'overdue': False}] got [{'deployment_id': 'd0', 'advisory_id': 'A2', 'package': 'pd', 'version': '2.0.0', 'opened_day': 12, 'fix_by': 19, 'exploited': True, 'overdue': False}, {'deployment_id': 'd0', 'advisory_id': 'A3', 'package': 'pd', 'version': '2.0.0', 'opened_day': 12, 'fix_by': 102, 'exploited': True, 'overdue': False}, {'deployment_id': 'd0', 'advisory_id': 'A4', 'package': 'pd', 'version': '2.0.0', 'opened_day': 12, 'fix_by': 192, 'exploited': False, 'overdue': False}, {'deployment_id': 'd2', 'advisory_id': 'A2', 'package': 'pd', 'version': '2.0.1', 'opened_day': 5, 'fix_by': 12, 'exploited': True, 'overdue': True}, {'deployment_id': 'd2', 'advisory_id': 'A3', 'package': 'pd', 'version': '2.0.1', 'opened_day': 12, 'fix_by': 102, 'exploited': True, 'overdue': False}, {'deployment_id': 'd2', 'advisory_id': 'A4', 'package': 'pd', 'version': '2.0.1', 'opened_day': 11, 'fix_by': 191, 'exploited': False, 'overdue': False}, {'deployment_id': 'd3', 'advisory_id': 'A2', 'package': 'pd', 'version': '2.0.0', 'opened_day': 6, 'fix_by': 13, 'exploited': True, 'overdue': True}, {'deployment_id': 'd3', 'advisory_id': 'A3', 'package': 'pd', 'version': '2.0.0', 'opened_day': 6, 'fix_by': 96, 'exploited': True, 'overdue': False}, {'deployment_id': 'd3', 'advisory_id': 'A4', 'package': 'pd', 'version': '2.0.0', 'opened_day': 11, 'fix_by': 191, 'exploited': False, 'overdue': False}, {'deployment_id': 'd3', 'advisory_id': 'A6', 'package': 'pc', 'version': '2.0.1', 'opened_day': 13, 'fix_by': 43, 'exploited': False, 'overdue': False}, {'deployment_id': 'd4', 'advisory_id': 'A2', 'package': 'pd', 'version': '1.2.0', 'opened_day': 6, 'fix_by': 13, 'exploited': True, 'overdue': True}, {'deployment_id': 'd4', 'advisory_id': 'A4', 'package': 'pd', 'version': '1.2.0', 'opened_day': 11, 'fix_by': 191, 'exploited': False, 'overdue': False}, {'deployment_id': 'd4', 'advisory_id': 'A5', 'package': 'pd', 'version': '1.2.0', 'opened_day': 12, 'fix_by': 192, 'exploited': True, 'overdue': False}, {'deployment_id': 'd5', 'advisory_id': 'A2', 'package': 'pd', 'version': '1.2.0', 'opened_day': 9, 'fix_by': 16, 'exploited': True, 'overdue': False}, {'deployment_id': 'd5', 'advisory_id': 'A4', 'package': 'pd', 'version': '1.2.0', 'opened_day': 11, 'fix_by': 191, 'exploited': False, 'overdue': False}, {'deployment_id': 'd5', 'advisory_id': 'A5', 'package': 'pd', 'version': '1.2.0', 'opened_day': 12, 'fix_by': 192, 'exploited': True, 'overdue': False}] [line 152]
+FAIL  oracle_random_seed_4: AssertionError: summary vs oracle expected {'day': 8, 'open_exposures': 5, 'overdue': 0, 'exploited_open': 4, 'risk': 7900} got {'day': 9, 'open_exposures': 5, 'overdue': 0, 'exploited_open': 4, 'risk': 7900} [line 152]
+PASS  oracle_random_seed_5 (0.8s)
+FAIL  oracle_random_seed_6: AssertionError: summary vs oracle expected {'day': 10, 'open_exposures': 15, 'overdue': 0, 'exploited_open': 5, 'risk': 15360} got {'day': 11, 'open_exposures': 15, 'overdue': 0, 'exploited_open': 5, 'risk': 15360} [line 152]
+      after-plan loss over 112 days: service 1177357 policy 1178537 days worse than policy 0
+PASS  oracle_quality_vs_policy (0.0s)
+
+{'PASS': 47, 'FAIL': 3, 'WARN': 0, 'SKIP': 0}
+FAIL ['oracle_random_seed_3', 'oracle_random_seed_4', 'oracle_random_seed_6']

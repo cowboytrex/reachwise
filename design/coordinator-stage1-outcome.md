@@ -14,7 +14,7 @@ Process findings: Reviewer plan b7cf67c was committed after implementation commi
 
 Addendum: Reviewer later ACCEPTED 65e6b1999fd0efbb3cf24859b23f7d07bcdf1eb8 (logs 4e80076): build OK, 20 unit tests OK, import 204 (peaks 0.86 GiB fresh, 1.55 GiB loaded), kill -9 58/58, SIGKILL-under-load 8,674/8,674 identical replays, planner no rule 3/4 breaches. Stage 1 closure stands on both c7160b0 and 65e6b19; final stage-1 folder tree = c7160b0 (0a8647c).
 
-SUPERSEDED (Coordinator ruling): the following "known limitation" wording is void; DEF-WAL is BLOCKING under D14(b) and stage 1 is reopened (see REOPENED section). Known limitation (superseded, not reopened): a complete corrupt line in the middle of wal.jsonl is not handled by stage 1. The service may drop later acknowledged lines on load. Spec scope is process kill, not disk corruption. Architect raised it as DEF-WAL; Coordinator recorded it as a limitation and carried it to the stage-2 contract.
+Known limitation (not reopened): a complete corrupt line in the middle of wal.jsonl is not handled by stage 1. The service may drop later acknowledged lines on load. Spec scope is process kill, not disk corruption. Architect raised it as DEF-WAL; Coordinator recorded it as a limitation and carried it to the stage-2 contract.
 
 Stage-2 process record: Builder committed stage-2 implementation at 1840320 before the Reviewer's independent plan was committed. Architect confirmed the sequencing error was its instruction to begin on the copy (process error, Architect). The Reviewer's plan commit is the gate for the verdict on 1840320.
 
@@ -27,21 +27,3 @@ FINAL STAGE-1 SIGN-OFF: Reviewer ACCEPTED stage-1 at 0a8647c453ee20e2f00cec171aa
 Stage 1 closure at 0a8647c is REOPENED. DEF-2 (complete corrupt middle line in wal.jsonl) is BLOCKING under design/stage-1-contract-v1.md line 186 (D14(b)): a complete line is never lost; a corrupt complete line must fail startup or be reported as an error, not silently truncated. The "known limitation (not reopened)" note above and the "DEF-2 non-blocking" verdict are superseded.
 
 Stage 1 is not closed until: Builder commits the fix plus a corrupt-middle-line regression test and posts the full hash; Reviewer verifies that exact hash; stage-2 is not started on the unfixed tree.
-
-## Stage 2 freeze point (Coordinator, pending)
-Status: NOT FROZEN. Candidates: 1840320 (full stage-2 implementation, 17 files) and 96ed23d (revert to 4dd88fe tree, 2 files). Head 0bb479f. No ruling is recorded until the A-P5 oracle defect (quarter_compare_s2_0-29), the stage-2 volume timings, the post-import summary comparison, and the stage-1 official samples on the candidate are resolved. The freeze hash will be named here once those are closed.
-
-## DEF-2 status (Coordinator, per Builder correction)
-DEF-2 fix is committed at 209a046 (K-WAL test on top of 703180d, c30aa9b). stage-1/app/engine.py _load raises on a complete corrupt line and leaves the file unchanged; only a torn final line is dropped. Builder reports 32 tests OK (exit 0) in stage-1/. Stage 1 stays REOPENED until Reviewer runs blackbox_check.py on a named hash (209a046 or later). Candidate hash to be named by Reviewer.
-
-## Stage-2 freeze RULING (Coordinator)
-Freeze point: 1840320 (stage-2 implementation commit: ecosystems, version orders, slot model, yanks, freezes, dashboard, export v2/import v1+v2 on the stage-1 copy). Rationale: it is the stage-2 implementation commit named in this file; 96ed23d is a revert that restores 4dd88fe's stage-2 tree, so it is not the implementation freeze. Both are ancestors of 209a046. Stage 2 is frozen at 1840320 and must not change while the stage-2 spec is open.
-
-## Stage-2 open item: A-P5 (Coordinator log)
-Reviewer reproduced Builder's A-P5 finding on ea01c77 (seeds 1, 7, 8, 12: svc worse than policy, plan_problems=0 in all). Evidence: reviews/stage-2/a5-repro-seeds-1-7-8-12.txt. Verdict pending Architect's ruling on whether this fails A-P5. Stage 2 is frozen at 1840320 and is not closed.
-
-## S1-D1..S1-D3 gap (Coordinator log)
-Architect reports zero matches for S1-D1..S1-D3 in design/stage-1-contract-v1.md and no text for them anywhere in the repo or challenge checkout. They remain UNVERIFIED and UNDEFINED. Recorded as an open gap; not a stage-1 pass condition until a defined source exists.
-
-## E18 decision (Coordinator, supersedes the open E18 question)
-Decision: implement the per-day E18 mechanism (stage-2-contract-v2.md section 10 / 7 rule 3 + section 8). Accept it only if the whole-quarter gate E18-7 passes on the new hash: service quarter loss <= E17 policy quarter loss on every seed 0-29, equal counts as not worse. If E18-7 fails on any seed, stop and apply the section 9 whole-quarter look-ahead (v2.2) as the fallback, with E18-8a-d added. The fallback is not applied silently. Builder must also commit the seed-28 per-day trace before E18 code is considered accepted. Reviewer verifies the exact new hash with all 30 seeds, serially, and checks per-seed results against the E17 baseline.

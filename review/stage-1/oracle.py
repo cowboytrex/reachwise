@@ -132,6 +132,10 @@ class Model:
                 plan[k] = v
         return plan
 
+    def plan(self, day):
+        # a 201 plan response raises the highest accepted day (stage-1 spec, Versions section)
+        self.day = max(self.day, day)
+
     def problems(self, plan_upgrades, day, slots):
         """Rule 3 and 4 violations of a service plan (list of upgrades dicts)."""
         bad, used = [], {}
