@@ -47,7 +47,7 @@ def make_plan(state, day, slots):
                 f = _exploit_factor(adv, day)
                 factor[aid] = f
                 opened_w[aid] = dep.criticality * adv["severity"] * f * \
-                    (5 if day > e["fix_by"] else 1)
+                    (5 if day + 2 > e["fix_by"] else 1)
             open_ids = set(opened_w)
             versions = state.rel_sorted.get(pkg, [])
             start = bisect.bisect_right(versions, (parse_version(running), "\uffff"))
