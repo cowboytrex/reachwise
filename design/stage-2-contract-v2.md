@@ -158,7 +158,7 @@ Evidence for A-P5 is the 30-seed comparison on the new hash, independently re-ru
 - E18-7 is a per-seed gate: service quarter loss <= E17 policy quarter loss on each of seeds 0-29; equal counts as not worse.
 - The per-day rule is the mechanism; it does not by itself imply the quarter total, so E18-7 is checked on the quarter.
 
-## 9. Addendum v2.2 (Architect): whole-quarter E18 rule (FALLBACK ONLY; applies only if E18-7 fails, per §10 and §12)
+## 9. Addendum v2.2 (Architect): whole-quarter E18 rule (UNCONDITIONAL per Coordinator ruling; replaces §7 rules 1-3 and §8; no fallback, no trigger)
 
 Rule (binding, replaces §7 rules 1-3 with a look-ahead over the quarter):
 1. The planner computes, for the current day, two candidate plans obeying E10 and E11: (a) its own plan; (b) the E17 policy plan.
@@ -178,7 +178,7 @@ E18-8 test cases (Builder adds them to stage-2/tests, Reviewer re-derives them f
 
 Choice rule (mechanism, per day): carry out (a) only when its after-plan loss of the day is strictly lower than (b)'s; otherwise carry out (b). Ties go to (b). (This is §7 rule 3 and §8.)
 
-Acceptance gate: E18-7 (§7) is a whole-quarter check. Service quarter loss <= E17 policy quarter loss on every seed 0-29; equal is not worse. The per-day rule does not by itself guarantee this gate. If E18-7 fails on any seed, the stage does not pass and §9 (v2.2, whole-quarter look-ahead) is the required fallback; it is not silently applied.
+Acceptance gate: E18-7 (§7) is a whole-quarter check. Service quarter loss <= E17 policy quarter loss on every seed 0-29; equal is not worse. The per-day rule does not by itself guarantee this gate. §9 (v2.2, whole-quarter look-ahead) is the unconditional E18 rule; E18-7 is verified against it on every seed 0-29.
 
 Seed-28 trace (Builder, required before any E18 code is considered accepted): for each day, record (a)'s and (b)'s after-plan loss and the exposures each plan closes.
 
@@ -186,7 +186,7 @@ E18 test cases: E18-1, E18-2, E18-3 (ties → (b)), E18-4, E18-5, E18-6, E18-7 (
 
 ## 12. Authoritative stage-2 basis (Architect ruling, supersedes conflicting messages)
 - SINGLE GOVERNING REVISION: the commit that last changed this file, which contains §10, §11 and §12 together (named in the Architect room message for this stage-2 contract). ea82b1c is superseded by it.
-- §9 v2.2 (whole-quarter rule) is FALLBACK ONLY and applies only if E18-7 fails.
+- §9 v2.2 (whole-quarter rule) is UNCONDITIONAL and replaces §7 rules 1-3 and §8; no fallback, no trigger.
 - §11 v2.3 (look-ahead day-advance, quarter end) is the current addendum; it does not change the E18 basis above.
 - Reviewer's sealed E18-7 plan on 807562f remains valid. Reviewer's sealed E18-8 plan derived from d43dfcc (v2.2) is void as the binding basis; it stands only as a fallback plan.
 - Stage 2 still not open; no implementation until Coordinator routes the handoff.
