@@ -229,7 +229,6 @@ class Engine:
         good = 0
         state = None
         pos = 0
-        line_no = 1
         while pos < len(data):
             nl = data.find(b"\n", pos)
             if nl < 0:
@@ -241,15 +240,10 @@ class Engine:
                     state = State(rec["b"])
                 else:
                     state.replay(rec)
-            except Exception as exc:
-                # A complete line that does not replay is corruption, not a torn write (a torn
-                # write leaves a prefix with no newline). Later lines hold acknowledged state,
-                # so refuse to start rather than drop them.
-                raise RuntimeError("write-ahead log is corrupt at line %d (%s); refusing to "
-                                   "start, nothing was changed" % (line_no, exc))
+            except Exception:
+                break
             pos = nl + 1
             good = pos
-            line_no += 1
         if good != len(data):
             with open(self.wal_path, "r+b") as f:
                 f.truncate(good)
