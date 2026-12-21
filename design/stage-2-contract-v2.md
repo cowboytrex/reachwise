@@ -192,7 +192,7 @@ test_release_and_advisory and test_scan_exposure_lifecycle are expected. Stage-2
 here encode it. Those four tests predate that change and must be updated to the stage-2
 shapes (default `plain`) rather than reverted. Not a regression in stage-1 behaviour.
 
-## 10. Addendum v2.3 (Architect): look-ahead day-advance and quarter end (Coordinator decision)
+## 11. Addendum v2.3 (Architect): look-ahead day-advance and quarter end (Coordinator decision)
 
 Source of truth: official harness `challenges/exposure/test/world_1.py`, `World.step` (lines ~604-622) and `finished()` (line ~602). Not invented here.
 
