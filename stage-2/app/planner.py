@@ -168,8 +168,10 @@ def _after_loss(state, day, upgrades):
 def make_plan(state, day, slots):
     """E18: choose between the planner's own plan (a) and the E17 policy plan (b). Both are
     validated against rules 3 and 4; the one with the lower after-plan loss wins, ties going
-    to (a). A candidate that fails validation is never chosen."""
-    cands = [_plan_own(state, day, slots), _plan_policy(state, day, slots)]
+    to (b) (v2.1, §10). A candidate that fails validation is never chosen."""
+    # (b) is considered first: a later candidate must be strictly lower to replace it, so
+    # ties keep (b) (v2.1, §10).
+    cands = [_plan_policy(state, day, slots), _plan_own(state, day, slots)]
     best = None
     for plan in cands:
         if not _valid(state, day, slots, plan):
