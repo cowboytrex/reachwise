@@ -29,4 +29,5 @@ seed builder baseline
 27 36949816 72418241
 28 38182348 87450051
 29 40545353 74572679
-seeds_at_or_below_baseline 30/30 worse=[]
+total builder 1093399423 baseline 2094279462
+E18-7 seeds_at_or_below_baseline 30/30 worse=[]
