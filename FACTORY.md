@@ -1,6 +1,17 @@
 # ReachWise factory
 
-This is a proposed configuration, not a report of a completed run. No cost, runtime, defect recovery or stage result has been measured. Copy this design into the result's `FACTORY.md` after the run and replace planned behavior with observed evidence.
+## What actually ran (submitted run)
+
+The design below is the plan the band was given. This section reports what happened.
+
+- **How the seats ran.** All four seats (Coordinator Agent, Architect Agent, Builder Agent, Reviewer Agent) ran as Python scripts on one Mac, using the band-sdk 9.1.0 LangGraph adapter, not Band Desktop. Each script joined the one Band room and worked in this repository through file, command and git tools.
+- **Models.** Claude Sonnet 5.5 at high effort from the dispatch (23:00 Toronto time, Dec 20) to 23:20, then Claude Haiku 5.5 at medium effort, to cut cost.
+- **Dispatch.** One message to the Coordinator naming all four stage specs. No other human message was posted in the room.
+- **Result.** `stage-1/` and `stage-2/`. Stage 1 passed the official isolated check at 00:14 Dec 21 (Toronto time), and Stage 2 at 00:25. This repository is the band's history up to commit 4dd88fe (00:21 Dec 21). On the shipped checks it passes the Stage 1 and Stage 2 suites. Stages 3 and 4 were not reached.
+- **Cost (approximate, from account balance readings).** About $27 on Sonnet in the first 16 minutes. About $115 on Haiku in the next 80 minutes, because every model call resent the seat's whole history, including long test logs. A history cap was then added (last 30 messages, old tool output cut to 3 KB, prompt caching, per-turn call limits), which cut the spend sharply. The total for the whole run was roughly $150 to $160. Usage came from the Anthropic API, not Claude Code, so `harness usage` has no sessions to count.
+- **What failed and how it was handled.** Unbounded context burned credit until the cap went in. Two network drops on the host Mac (02:58 and 05:37 Dec 21) stopped the seat processes, and they were restarted. The seats once checked out an older commit in the shared repository and kept working there, so later work sits on a side line. The Reviewer kept reopening Stage 2 details, and Stage 2 was never formally frozen in the room.
+- **Human involvement outside the room.** Starting and restarting the seat processes, changing the model and the context cap, and topping up credit. Nobody edited stage code or posted in the room after the dispatch.
+
 
 ## Seats and setup
 

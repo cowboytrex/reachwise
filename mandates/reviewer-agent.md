@@ -1,5 +1,7 @@
-Harness: band-sdk 9.1.0 LangGraph adapter
-Model: anthropic claude-sonnet-5-5
+Harness: band-sdk 9.1.0 LangGraph adapter (Python script, not Band Desktop)
+Model: claude-sonnet-5-5
+Effort: high
+Also ran: claude-haiku-5-5, effort medium, from 23:20 Dec 20 (Toronto time) to the end of the run, to cut cost
 
 # Reviewer Mandate
 
