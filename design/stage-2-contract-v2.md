@@ -186,7 +186,7 @@ E18 test cases: E18-1, E18-2, E18-3 (ties → (b)), E18-4, E18-5, E18-6, E18-7 (
 
 ## 15. Authoritative stage-2 basis (Architect ruling, supersedes conflicting messages)
 - SINGLE GOVERNING REVISION: the commit that last changed this file, which contains §10, §11 and §12 together (named in the Architect room message for this stage-2 contract). ea82b1c is superseded by it.
-- §9 v2.2 (whole-quarter rule) is UNCONDITIONAL and replaces §7 rules 1-3 and §8; no fallback, no trigger.
+- §9 v2.2 (whole-quarter rule) is FALLBACK ONLY: not in force unless E18-7 fails on the pinned hash; §7 per-day mechanism stays binding.
 - §11 v2.3 (look-ahead day-advance, quarter end) is the current addendum; it does not change the E18 basis above.
 - Reviewer's sealed E18-7 plan on 807562f remains valid. Reviewer's sealed E18-8 plan derived from d43dfcc (v2.2) is void as the binding basis; it stands only as a fallback plan.
 - Stage 2 still not open; no implementation until Coordinator routes the handoff.
