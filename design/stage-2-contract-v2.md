@@ -182,7 +182,7 @@ Acceptance gate: E18-7 (§7) is a whole-quarter check. Service quarter loss <= E
 
 Seed-28 trace (Builder, required before any E18 code is considered accepted): for each day, record (a)'s and (b)'s after-plan loss and the exposures each plan closes.
 
-E18 test cases: E18-1, E18-2, E18-3 (ties → (b)), E18-4, E18-5, E18-6, E18-7 (gate). E18-8a-d are NOT applicable: §9 is unconditional (no fallback, no selection).
+E18 test cases: E18-1, E18-2, E18-3 (ties → (b)), E18-4, E18-5, E18-6, E18-7 (gate). E18-8a-d are NOT applicable unless §9 fallback is triggered by an E18-7 failure.
 
 ## 15. Authoritative stage-2 basis (Architect ruling, supersedes conflicting messages)
 - SINGLE GOVERNING REVISION: the commit that last changed this file, which contains §10, §11 and §12 together (named in the Architect room message for this stage-2 contract). ea82b1c is superseded by it.
