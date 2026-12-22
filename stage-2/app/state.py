@@ -206,12 +206,7 @@ class State:
         return dep
 
     def apply_token(self, b):
-        if "feed" in b:
-            caller = "feed"
-        elif "scanner" in b:
-            caller = "scanner"
-        else:
-            caller = "team:" + b["team_id"]
+        caller = b["role"] if "role" in b else "team:" + b["team_id"]
         self._give(caller, b["token"])
 
     # ---- reading ----------------------------------------------------------------------

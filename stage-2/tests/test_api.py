@@ -267,29 +267,31 @@ class Basics(Base):
         self.assertEqual(self.get("/summary")[1]["day"], 10 ** 30)
 
     def test_tokens(self):
-        st, b = self.ops("/tokens", {"role": "team", "team_id": "t1", "token": "new-t1", "day": 12})
+        st, b = self.ops("/tokens", {"team_id": "t1", "token": "new-t1", "day": 12})
         self.assertEqual((st, b), (200, {"token": {"team_id": "t1", "day": 12}}))
         self.assertEqual(self.get("/deployments/d1", "tok-t1")[0], 401)
         self.assertEqual(self.get("/deployments/d1", "new-t1")[0], 200)
-        st, b = self.ops("/tokens", {"feed": True, "team_id": "t1", "token": "new-feed", "day": 12})
-        self.assertEqual((st, b), (200, {"token": {"team_id": "t1", "day": 12}}))
+        st, b = self.ops("/tokens", {"role": "feed", "token": "new-feed", "day": 12})
+        self.assertEqual((st, b), (200, {"token": {"role": "feed", "day": 12}}))
         self.assertEqual(self.feed("/releases", {"package": "p", "version": "1.0.0",
                                                  "day": 12})[0], 401)
         self.assertEqual(self.feed("/releases", {"package": "p", "version": "1.0.0", "day": 12},
                                    token="new-feed")[0], 201)
+        st, b = self.ops("/tokens", {"role": "scanner", "token": "new-scan", "day": 12})
+        self.assertEqual((st, b), (200, {"token": {"role": "scanner", "day": 12}}))
         for taken in ("tok-t1", "new-t1", FEED, "new-feed", OPS, "tok-t2"):
-            self.assertEqual(self.code(self.ops("/tokens", {"role": "team", "team_id": "t2", "token": taken,
+            self.assertEqual(self.code(self.ops("/tokens", {"team_id": "t2", "token": taken,
                                                             "day": 12})), "token_taken")
-        self.assertEqual(self.code(self.ops("/tokens", {"role": "team", "team_id": "zz", "token": "x1",
+        self.assertEqual(self.code(self.ops("/tokens", {"team_id": "zz", "token": "x1",
                                                         "day": 12})), "not_found")
-        for bad in ({"token": "x", "day": 1, "team_id": "t1"},
-                    {"feed": True, "scanner": True, "team_id": "t1", "token": "x", "day": 1},
-                    {"role": "ops", "team_id": "t1", "token": "x", "day": 1},
-                    {"feed": False, "team_id": "t1", "token": "x", "day": 1},
-                    {"scanner": False, "team_id": "t1", "token": "x", "day": 1},
+        for bad in ({"token": "x", "day": 1},
+                    {"role": "feed", "team_id": "t1", "token": "x", "day": 1},
+                    {"role": "team", "token": "x", "day": 1},
+                    {"role": "ops", "token": "x", "day": 1},
                     {"feed": True, "token": "x", "day": 1},
-                    {"feed": True, "team_id": "t1", "token": "", "day": 1},
-                    {"feed": True, "team_id": "t1", "token": "x", "day": 1, "extra": 1}):
+                    {"scanner": True, "team_id": "t1", "token": "x", "day": 1},
+                    {"role": "feed", "token": "", "day": 1},
+                    {"team_id": "t1", "token": "x", "day": 1, "extra": 1}):
             self.assertEqual(self.ops("/tokens", bad)[0], 422, bad)
 
     def test_idempotency(self):
@@ -313,7 +315,7 @@ class Basics(Base):
                                    key="K2"), refused)
         # scoped to the caller, not the token
         self.assertEqual(self.ops("/plans", {"day": 9, "slots": 1}, key="K1")[0], 201)
-        self.ops("/tokens", {"feed": True, "team_id": "t1", "token": "feed2", "day": 9}, key="K9")
+        self.ops("/tokens", {"role": "feed", "token": "feed2", "day": 9}, key="K9")
         self.assertEqual(self.feed("/releases", body, key="K1", token="feed2"), first)
         for k in (None, "", "k" * 201):
             self.assertEqual(self.feed("/releases", {"package": "z", "version": "1.0.0",
@@ -485,7 +487,7 @@ class Durability(Base):
         self.advisory("A1", "libz", R, 75, 120, 3)
         self.scan("d1", 4, [("libz", "1.0.0")])
         self.feed("/advisories/A1/exploited", {"day": 9}, key="EX")
-        self.ops("/tokens", {"role": "team", "team_id": "t1", "token": "rot", "day": 10}, key="TK")
+        self.ops("/tokens", {"team_id": "t1", "token": "rot", "day": 10}, key="TK")
         self.plan = self.ops("/plans", {"day": 12, "slots": 3}, key="PL")
 
     def snapshot(self):
@@ -502,7 +504,7 @@ class Durability(Base):
         self.assertEqual(self.ops("/plans", {"day": 12, "slots": 3}, key="PL"), self.plan)
         self.assertEqual(self.code(self.ops("/plans", {"day": 13, "slots": 3}, key="PL")),
                          "idempotency_key_reuse")
-        self.assertEqual(self.code(self.ops("/tokens", {"role": "team", "team_id": "t1", "token": "tok-t1",
+        self.assertEqual(self.code(self.ops("/tokens", {"team_id": "t1", "token": "tok-t1",
                                                         "day": 13})), "token_taken")
         self.assertEqual(self.code(self.feed("/releases", {"package": "libz",
                                                            "version": "1.2.0", "day": 20})),
