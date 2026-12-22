@@ -15,9 +15,8 @@ Written early Tuesday, December 22, 2026 (Toronto time).
 
 - [ ] **Room log.** Open our room in the Band console, then choose ⋮ > Download > Download full session. Save it unchanged as `room.json` at the top of the result repo. Read it for passwords or keys first, because the repo is public. This needs the Band account that owns the room.
 - [ ] **Demo video.** Record it (steps below) and upload it to YouTube.
-- [ ] **Presentation.** Make it and save it as a PDF. It should cover how the factory works, what it cost, a bad result it caught, and the stage we reached.
+- [ ] **Presentation.** Make it and save it as a PDF. It should cover how the factory works, a bad result it caught, and the stage we reached.
 - [ ] **Result repo.** Create a fresh public GitHub repo from the `submission` branch. Keep the full commit history (don't squash), because judges read it.
-- [ ] **Cost estimate.** Check the total in [FACTORY.md](https://github.com/cowboytrex/reachwise/blob/submission/FACTORY.md) against the real bill.
 - [ ] **Submit** the repo link, the presentation and the video link.
 
 ## Record the 30-second demo
@@ -56,7 +55,7 @@ Don't mention Stages 3 and 4, because they aren't in this version.
 Ask in the [BAND Discord](https://discord.com/invite/5YkNXmYfjk):
 
 1. The rules ask for agents in Band Desktop. Ours ran as Python scripts connected to a Band room. Does that count?
-2. The rules ask for a `usage.json`, but the official tool only reads Claude Code and Codex logs, and we used neither. Is it okay to leave it out and report cost in FACTORY.md?
+2. The rules ask for a `usage.json`, but the official tool only reads Claude Code and Codex logs, and we used neither. Is it okay to leave it out?
 
 ## More
 
